@@ -2,6 +2,8 @@
 
 Eine Spicetify-Erweiterung für Spotify Desktop mit drei synchronen Canvas-Flächen, einer Cover-Ansicht und einer schlanken Vollbildsteuerung.
 
+Das Addon wurde komplett von GPT6 Luna gebaut.
+
 ## Funktionen
 
 - Drei Ausschnitte desselben Canvas-Frames, gerendert mit maximal 20 Bildern pro Sekunde.
