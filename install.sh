@@ -2,14 +2,14 @@
 set -eu
 
 if ! command -v spicetify >/dev/null 2>&1; then
-  echo "Spicetify fehlt. Bitte zuerst die offizielle Installation abschließen." >&2
+  echo "Spicetify is missing. Complete its official installation first." >&2
   exit 1
 fi
 
 project_dir=$(CDPATH= cd "$(dirname "$0")" && pwd)
 config_file=$(spicetify -c)
 if [ ! -f "$config_file" ]; then
-  echo "Spicetify-Konfiguration nicht gefunden: $config_file" >&2
+  echo "Spicetify configuration not found: $config_file" >&2
   exit 1
 fi
 extensions_dir=$(dirname "$config_file")/Extensions
@@ -25,4 +25,4 @@ if [ -f "$(dirname "$config_file")/Backup/xpui.spa" ]; then
 else
   spicetify -n backup apply
 fi
-echo "Fertig. Spotify vollständig schließen und erneut öffnen."
+echo "Done. Fully close and reopen Spotify."
