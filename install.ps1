@@ -1,4 +1,4 @@
-$ErrorActionPreference = 'Stop'
+﻿$ErrorActionPreference = 'Stop'
 $cli = Get-Command spicetify -ErrorAction Stop
 $configOutput = & $cli.Source -c | Select-Object -Last 1
 if (-not $configOutput) { throw 'Spicetify-Konfiguration wurde nicht gefunden.' }
@@ -16,6 +16,11 @@ if (Test-Path -LiteralPath $target -PathType Leaf) {
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'src/triple-canvas.js') -Destination $target -Force
 & $cli.Source config extensions triple-canvas.js
 if ($LASTEXITCODE -ne 0) { throw 'Spicetify-Konfiguration fehlgeschlagen.' }
-& $cli.Source -n backup apply
+$backupFile = Join-Path (Split-Path -Parent $configFile) 'Backup/xpui.spa'
+if (Test-Path -LiteralPath $backupFile -PathType Leaf) {
+    & $cli.Source -n apply
+} else {
+    & $cli.Source -n backup apply
+}
 if ($LASTEXITCODE -ne 0) { throw 'Spicetify konnte die Änderungen nicht anwenden.' }
 Write-Host 'Fertig. Spotify vollstaendig schliessen und erneut oeffnen.'

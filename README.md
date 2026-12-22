@@ -2,8 +2,6 @@
 
 Eine Spicetify-Erweiterung für Spotify Desktop mit drei synchronen Canvas-Flächen, einer Cover-Ansicht und einer schlanken Vollbildsteuerung.
 
-Das Addon wurde komplett von GPT6 Luna gebaut.
-
 ## Funktionen
 
 - Drei Ausschnitte desselben Canvas-Frames, gerendert mit maximal 20 Bildern pro Sekunde.
@@ -38,6 +36,8 @@ Im Projektordner PowerShell öffnen und ausführen:
 ```sh
 sh install.sh
 ```
+
+Vorhandene Spicetify-Sicherungen werden wiederverwendet. Fehlt die Sicherung, erstellen die Skripte sie vor dem Anwenden. Bei einer veralteten Sicherung zeigt Spicetify seine eigene Fehlermeldung an.
 
 Die Skripte kopieren die Erweiterung in den von Spicetify verwendeten Konfigurationsordner, sichern eine vorhandene gleichnamige Datei und wenden die Konfiguration an. Sie installieren Spotify oder Spicetify nicht automatisch.
 

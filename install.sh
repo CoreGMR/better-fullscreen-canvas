@@ -20,5 +20,9 @@ if [ -f "$target" ]; then
 fi
 cp "$project_dir/src/triple-canvas.js" "$target"
 spicetify config extensions triple-canvas.js
-spicetify -n backup apply
+if [ -f "$(dirname "$config_file")/Backup/xpui.spa" ]; then
+  spicetify -n apply
+else
+  spicetify -n backup apply
+fi
 echo "Fertig. Spotify vollständig schließen und erneut öffnen."
