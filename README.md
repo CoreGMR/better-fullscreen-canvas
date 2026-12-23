@@ -5,7 +5,8 @@ A Spicetify extension for Spotify Desktop with three synchronized Canvas panels,
 Made with GPT6 Luna
 
 Example of triple-canvas + lyrics + cover mode:
-<img width="2559" height="1439" alt="grafik" src="https://github.com/user-attachments/assets/476dcd4b-079d-43ce-86e1-5797dd41d362" />
+<img width="1919" height="1079" alt="grafik" src="https://github.com/user-attachments/assets/fbe1ae35-838a-48b3-93ce-8ec05ceb4116" />
+
 
 Example of cover + artist mode
 <img width="1919" height="1078" alt="grafik" src="https://github.com/user-attachments/assets/b5a98ac8-1c84-4f4a-bf29-aa4f18eb3e1d" />
