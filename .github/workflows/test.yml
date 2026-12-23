@@ -1,24 +1,58 @@
 name: Tests
-on: [push, pull_request]
+
+on:
+  push:
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - '*.sh'
+      - '*.ps1'
+      - '.github/workflows/test.yml'
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - '*.sh'
+      - '*.ps1'
+      - '.github/workflows/test.yml'
+
+concurrency:
+  group: tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
+      - name: Match repository object format
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_SHA.Length -eq 64) {
+            "GIT_DEFAULT_HASH=sha256" >> $env:GITHUB_ENV
+          }
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: node --check src/triple-canvas.js
       - run: node tests/triple-canvas.test.cjs
-      - run: sh -n install.sh
+      - name: Check shell scripts
         if: runner.os == 'Linux'
-      - shell: pwsh
-        if: runner.os == 'Windows'
         run: |
-          $tokens = $null
-          $errors = $null
-          [System.Management.Automation.Language.Parser]::ParseFile("$PWD/install.ps1", [ref]$tokens, [ref]$errors) | Out-Null
-          if ($errors.Count) { $errors; exit 1 }
+          for script in install.sh setup-linux.sh diagnose-linux.sh; do
+            sh -n "$script"
+          done
+      - name: Check PowerShell scripts
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          foreach ($script in @('install.ps1', 'setup-windows.ps1', 'sync.ps1')) {
+            $tokens = $null
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD $script), [ref]$tokens, [ref]$errors) | Out-Null
+            if ($errors.Count) { $errors; exit 1 }
+          }

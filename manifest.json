@@ -1,0 +1,12 @@
+[
+  {
+    "name": "Triple Canvas",
+    "description": "Fullscreen Canvas visualizer with animated lyrics, artwork overlays and playback controls.",
+    "preview": "preview.gif",
+    "main": "src/triple-canvas.js",
+    "readme": "README.md",
+    "branch": "main",
+    "authors": [{ "name": "CoreGMR", "url": "https://github.com/CoreGMR" }],
+    "tags": ["canvas", "lyrics", "fullscreen"]
+  }
+]
