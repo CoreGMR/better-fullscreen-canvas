@@ -53,6 +53,13 @@ Use the native APT Spotify package for this setup. Snap and Flatpak installation
 sh setup-linux.sh
 ```
 
+Note: If you installed Spotify from your OS Apps Store, you may need to grant write permissions (see https://spicetify.app/docs/getting-started)
+
+```sh
+sudo chmod a+wr /opt/spotify
+sudo chmod a+wr /opt/spotify/Apps -R
+```
+
 For a read-only summary of the Linux installation, run
 
 ```sh
