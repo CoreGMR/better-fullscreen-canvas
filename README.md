@@ -47,17 +47,17 @@ If WinGet is missing, install **App Installer** from Microsoft or use the manual
 
 ### Linux Mint
 
-Use the native APT Spotify package for this setup. Snap and Flatpak installations are not handled by the setup script. Open a terminal as your normal desktop user.
-
-```sh
-sh setup-linux.sh
-```
-
 Note: If you installed Spotify from your OS Apps Store, you may need to grant write permissions (see https://spicetify.app/docs/getting-started)
 
 ```sh
 sudo chmod a+wr /opt/spotify
 sudo chmod a+wr /opt/spotify/Apps -R
+```
+
+Use the native APT Spotify package for this setup. Snap and Flatpak installations are not handled by the setup script. Open a terminal as your normal desktop user.
+
+```sh
+sh setup-linux.sh
 ```
 
 For a read-only summary of the Linux installation, run
