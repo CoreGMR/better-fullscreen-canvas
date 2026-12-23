@@ -1,17 +1,18 @@
 # Triple Canvas
 
 A Spicetify extension for Spotify Desktop with three synchronized Canvas panels, artwork scenes, and fullscreen controls.
-Made with GPT6 Luna 
+
+Made with GPT6 Luna
+
 <img width="2559" height="1439" alt="grafik" src="https://github.com/user-attachments/assets/2a18cb3c-aefb-444c-906a-43cfb24cc7e6" />
 <img width="2559" height="1439" alt="grafik" src="https://github.com/user-attachments/assets/476dcd4b-079d-43ce-86e1-5797dd41d362" />
-
 
 ## Features
 
 - Canvas rendering with an optional HD mode using the resolution and frame rate available from Spotify.
 - Artwork, artist imagery, automatic scenes, and artwork overlays.
 - Scrolling track information and optional synchronized lyrics.
-- Big Lyrics alongside the regular lyrics panel when timed lyrics are available.
+- Big Lyrics replaces the regular lyrics panel when enabled and timed lyrics are available.
 - Playback, volume, shuffle, repeat, and save controls.
 - Grouped settings and automatic accent colors when artwork can be sampled.
 
@@ -25,19 +26,57 @@ See the [official Spicetify setup guide](https://spicetify.app/docs/getting-star
 
 ## Installation
 
-On Windows, run from the project directory
+Triple Canvas needs the Spotify desktop client and Spicetify. This project is independent of Spotify. Review the [Spotify terms](https://www.spotify.com/legal/end-user-agreement/) before using a modified client. Availability and compatibility can change after Spotify updates.
+
+Download the repository using **Code → Download ZIP** on GitHub and extract the entire archive, or clone it with Git. Open a terminal in the extracted project directory, where `src` and the setup scripts are visible.
+
+### Windows
+
+Open PowerShell as your normal user. The setup script offers to install Spotify and Spicetify through WinGet if they are missing, then installs Triple Canvas.
+
+```powershell
+.\setup-windows.ps1
+```
+
+If WinGet is missing, install **App Installer** from Microsoft or use the manual steps below. If PowerShell refuses to run the script, see the troubleshooting section. The standalone Spotify desktop installer is available from [Spotify](https://www.spotify.com/download/windows/). If the Microsoft Store edition causes problems, use the standalone edition and remove the Store edition yourself if needed.
+
+### Linux Mint
+
+Use the native APT Spotify package for this setup. Snap and Flatpak installations are not handled by the setup script. Open a terminal as your normal desktop user.
+
+```sh
+sh setup-linux.sh
+```
+
+The script offers to install `spotify-client` from your configured APT sources and downloads the official Spicetify installer if needed. If APT has no Spotify package, follow the **Debian / Ubuntu** instructions on [Spotify's Linux download page](https://www.spotify.com/download/linux/), then run the script again. The script does not add package sources or change system permissions. Spicetify may require additional setup for the system-installed client. See the [official Linux setup instructions](https://spicetify.app/docs/getting-started#linux-specific-setup).
+
+### First sign-in and manual installation
+
+1. Open Spotify, sign in, leave it open for at least 60 seconds, and close it completely.
+2. Install Spicetify using its [official instructions](https://spicetify.app/docs/getting-started). On Windows, `winget install --id Spicetify.Spicetify --exact` is an option. On Linux, follow the official Linux installation instructions.
+3. From the project directory, run the addon-only installer if you already have both programs.
 
 ```powershell
 .\install.ps1
 ```
 
-On Linux or macOS
-
 ```sh
 sh install.sh
 ```
 
-The installer backs up an existing extension and reuses an existing Spicetify backup when available. Fully close and reopen Spotify after applying.
+4. Reopen Spotify and select **Triple Canvas** in the top bar. Enable Canvas in Spotify settings if videos are unavailable.
+
+The addon installers back up an existing extension and reuse an existing Spicetify backup. The setup scripts require an interactive terminal and do not install Spotify credentials or sign in for you.
+
+### Troubleshooting
+
+- **Spotify preferences not found** — Open the desktop client, sign in, wait at least 60 seconds and close it. Check whether you installed the intended desktop edition.
+- **Spicetify command not found** — Open a new terminal after installation. Check `spicetify --version` and the official setup guide.
+- **Linux package not found** — Follow Spotify's Debian / Ubuntu instructions and retry. The script does not replace existing Snap or Flatpak installations.
+- **Permission denied on Linux** — Follow the official Spicetify Linux setup for your installation type. Run Spicetify as your normal user, never with `sudo`.
+- **PowerShell blocks the script** — Check your organization's script policy. You can inspect the scripts in a text editor and follow the manual installation steps instead.
+- **Apply fails after a Spotify update** — Check Spicetify compatibility and its [update instructions](https://spicetify.app/docs/getting-started#updating). A compatible Spicetify release may be needed. Keep the error output when reporting an issue.
+- **Addon missing** — Fully exit and reopen Spotify. Check `spicetify config extensions` for `triple-canvas.js` and rerun the addon installer if needed.
 
 ## Usage
 
@@ -76,4 +115,6 @@ Restart Spotify afterward. An earlier extension file can be restored from its ba
 
 ## Notes
 
-This project is independent of Spotify. Spotify and Spicetify may change their internal interfaces. No license has been selected for public distribution.
+This project is independent of Spotify. Spotify and Spicetify may change their internal interfaces. Triple Canvas is available under the [MIT License](LICENSE).
+
+See [Publication notes](PUBLICATION.md) for license options and release considerations.
