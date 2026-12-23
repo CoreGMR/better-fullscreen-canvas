@@ -30,6 +30,8 @@ Example of cover + artist mode
 See the [official Spicetify setup guide](https://spicetify.app/docs/getting-started).
 
 ## Installation
+<img width="530" height="632" alt="grafik" src="https://github.com/user-attachments/assets/1d8d1203-3655-449b-9fd5-9d8d12243760" />
+
 
 If you already installed Spicetify use the Spicetify Marketplace for a one click install:
 Open **Marketplace**, click on **Extensions** search for **Triple Canvas**, click **load more** if nothing appears, and select **Install**. The manual setup below remains available.
