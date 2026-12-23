@@ -1,6 +1,7 @@
 # Triple Canvas
 
 A Spicetify extension for Spotify Desktop with three synchronized Canvas panels, artwork scenes, and fullscreen controls.
+Or as i call it: Spotify Party Mode
 
 Made with GPT6 Luna
 
