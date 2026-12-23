@@ -32,7 +32,7 @@ See the [official Spicetify setup guide](https://spicetify.app/docs/getting-star
 ## Installation
 
 If you already installed Spicetify use the Spicetify Marketplace for a one click install:
-Open **Extensions**, search for **Triple Canvas**, click load more if nothing appears, and select **Install**. The manual setup below remains available.
+Open **Marketplace**, click on **Extensions** search for **Triple Canvas**, click **load more** if nothing appears, and select **Install**. The manual setup below remains available.
 
 Triple Canvas needs the Spotify desktop client and Spicetify. This project is independent of Spotify. Review the [Spotify terms](https://www.spotify.com/legal/end-user-agreement/) before using a modified client. Availability and compatibility can change after Spotify updates.
 
