@@ -10,7 +10,7 @@ Example of triple-canvas + lyrics + cover mode:
 ## Features
 
 - Canvas rendering with an optional HD mode using the resolution and frame rate available from Spotify.
-- Artwork, artist imagery, automatic scenes, and artwork overlays.
+- Artwork fallback and optional artwork overlays. Canvas is preferred whenever available.
 - Scrolling track information and optional synchronized lyrics.
 - Big Lyrics replaces the regular lyrics panel when enabled and timed lyrics are available.
 - Playback, volume, shuffle, repeat, and save controls.
@@ -48,6 +48,12 @@ Use the native APT Spotify package for this setup. Snap and Flatpak installation
 sh setup-linux.sh
 ```
 
+For a read-only summary of the Linux installation, run
+
+```sh
+sh diagnose-linux.sh
+```
+
 The script offers to install `spotify-client` from your configured APT sources and downloads the official Spicetify installer if needed. If APT has no Spotify package, follow the **Debian / Ubuntu** instructions on [Spotify's Linux download page](https://www.spotify.com/download/linux/), then run the script again. The script does not add package sources or change system permissions. Spicetify may require additional setup for the system-installed client. See the [official Linux setup instructions](https://spicetify.app/docs/getting-started#linux-specific-setup).
 
 ### First sign-in and manual installation
@@ -81,6 +87,8 @@ The addon installers back up an existing extension and reuse an existing Spiceti
 ## Usage
 
 Open Triple Canvas from the Spicetify top bar. Hover over the Now Playing badge or select its settings button to open the grouped controls. Press **T** to toggle scrolling text, **L** to toggle lyrics, **Space** to play or pause, arrow keys to skip, and **Esc** to close.
+
+**Prefer Canvas** shows artwork while Spotify has no playable Canvas, then fades in the video when frames arrive. It does not rotate away from a playing Canvas. **Current track artwork** and **Artwork for all tracks** explicitly select artwork. The Playback section reports the current state and media error numbers. Error 4 means the media source could not be played by the embedded player.
 
 Lyrics availability is checked through Spotify when a track changes. Big Lyrics requires synchronized lines. Spotify determines which images, videos, and lyrics are available.
 

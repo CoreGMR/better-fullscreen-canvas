@@ -46,7 +46,8 @@ function fixture(noLyrics=false) {
   doc.createElement=make; doc.querySelector=()=>null; doc.querySelectorAll=()=>[];
   doc.documentElement.requestFullscreen=async()=>{doc.fullscreenElement=doc.documentElement};
   doc.exitFullscreen=async()=>{doc.fullscreenElement=null};
-  let playing=true,open,progress=1200,id=0;
+  let playing=true,open,progress=1200,id=0,now=100000;
+  class TestDate extends Date { static now(){return now} }
   const timers=new Map(), listeners={}, requests=[];
   const player={
     data:{item:{uri:'spotify:track:abc',metadata:{title:'Song',artist_name:'Artist',image_url:'spotify:image:abc123'}}},
@@ -61,7 +62,7 @@ function fixture(noLyrics=false) {
   const context={Spicetify:sp,document:doc,HTMLElement:Element,HTMLVideoElement:Video,
     screen:{width:1920,height:1080},outerWidth:1000,outerHeight:800,addEventListener(){},
     localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},
-    console, setTimeout:(f,ms)=>{timers.set(++id,{f,ms});return id},clearTimeout:i=>timers.delete(i),
+    console, Date:TestDate, setTimeout:(f,ms)=>{timers.set(++id,{f,ms});return id},clearTimeout:i=>timers.delete(i),
     setInterval:(f,ms)=>{timers.set(++id,{f,ms,interval:true});return id},clearInterval:i=>timers.delete(i)};
   context.matchMedia=()=>({matches:false});
   context.window=context;
@@ -71,7 +72,12 @@ function fixture(noLyrics=false) {
   const byClass=c=>find(root,el=>el.classes().includes(c));
   const byLabel=s=>find(root,el=>el.getAttribute('aria-label')===s);
   const idle=()=>{for(const [k,t] of [...timers]) if(t.ms===4000&&!t.interval){timers.delete(k);t.f()}};
-  return {doc,root,open,player,listeners,byClass,byLabel,idle,requests,Video,setProgress:n=>progress=n,
+  const tick=ms=>{
+    now+=ms;
+    for(const [key,t] of [...timers]) if(!t.interval && t.ms===50) {timers.delete(key); t.f()}
+    for(const t of [...timers.values()]) if(t.interval && t.ms===1000) t.f();
+  };
+  return {doc,root,open,player,listeners,byClass,byLabel,idle,tick,requests,Video,setProgress:n=>progress=n,
     setPlaying:n=>playing=n};
 }
 
@@ -156,4 +162,53 @@ test('unlabelled Spotify canvas is recognized when the canvas ID is present',asy
   f.player.data.item.metadata['canvas.fileId']='example';
   f.listeners.songchange();
   assert.equal(f.byClass('tc-screen').hidden,false);
+});
+
+test('Canvas stays selected beyond the former scene rotation interval',async()=>{
+  const f=fixture(); await f.open();
+  const native=new f.Video();
+  native.readyState=2; native.videoWidth=720; native.videoHeight=1280; native.paused=false;
+  f.player.data.item.metadata['canvas.fileId']='example';
+  f.doc.querySelectorAll=()=>[native];
+  f.listeners.songchange();
+  native.currentTime=1; f.tick(31000);
+  assert.equal(f.root.classList.contains('tc-has-canvas'),true);
+  assert.equal(f.byLabel('Auto scenes'),undefined);
+  assert.equal(f.byClass('tc-picture').hidden,false);
+});
+
+test('stalled Canvas falls back to artwork and retries playback',async()=>{
+  const f=fixture(); await f.open();
+  const native=new f.Video(); let attempts=0;
+  native.readyState=2; native.videoWidth=720; native.videoHeight=1280; native.paused=false;
+  native.play=()=>{attempts++; native.paused=true; return Promise.reject(Error('not ready'))};
+  f.player.data.item.metadata['canvas.fileId']='example';
+  f.doc.querySelectorAll=()=>[native];
+  f.listeners.songchange();
+  f.tick(6000); await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(f.byClass('tc-screen').hidden,true);
+  assert.ok(attempts>0);
+  assert.match(f.byClass('tc-canvas-status').textContent,/could not start|stalled/);
+});
+
+test('a skipped track does not reuse the previous native video source',async()=>{
+  const f=fixture(); await f.open();
+  const native=new f.Video();
+  native.src='blob:old'; native.readyState=2; native.videoWidth=720; native.videoHeight=1280; native.paused=false;
+  f.player.data.item.metadata['canvas.fileId']='old';
+  f.doc.querySelectorAll=()=>[native]; f.listeners.songchange();
+  f.player.data.item={uri:'spotify:track:new',metadata:{title:'New',artist_name:'Artist','canvas.fileId':'new'}};
+  f.listeners.songchange();
+  assert.equal(f.byClass('tc-screen').hidden,true);
+  native.src='blob:new'; f.doc.emit('loadeddata',{target:native});
+  assert.equal(f.byClass('tc-screen').hidden,false);
+});
+
+test('media error 4 is shown in playback status',async()=>{
+  const f=fixture(); await f.open();
+  f.player.data.item.metadata['canvas.url']='https://example.test/canvas.mp4';
+  f.listeners.songchange();
+  const owned=f.root.children.find(el=>el.tagName==='VIDEO');
+  owned.error={code:4}; owned.emit('error'); f.tick(1000);
+  assert.match(f.byClass('tc-canvas-status').textContent,/Media error 4.*unsupported/);
 });

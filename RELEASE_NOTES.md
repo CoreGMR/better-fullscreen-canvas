@@ -1,19 +1,16 @@
-# Triple Canvas 1.0.0
+# Triple Canvas 1.0.1
 
-The first public release of Triple Canvas brings synchronized Canvas panels, artwork scenes and fullscreen playback controls to Spotify Desktop through Spicetify.
+## Changes
 
-## Highlights
+- Removed timed Auto scenes rotation. Prefer Canvas now keeps playable video selected and uses artwork while waiting.
+- Added a fade into Canvas, stalled-playback retries and a status display in the grouped settings.
+- Simplified settings controls and removed their miniature icons.
+- Included the supplied Linux installer and read-only Linux diagnostic script.
 
-- Canvas playback recovery after changing tracks, HD mode and artwork overlays.
-- Animated Big Lyrics, synchronized lyrics, scrolling track information and grouped settings.
-- Automatic accent colors, artwork glow and playback controls.
-- Setup helpers for Windows and Linux Mint, with installation and troubleshooting instructions.
-- MIT license for the project code.
+## Testing
 
-## Installation
+Run the setup script from the extracted project directory. On Linux Mint use `sh setup-linux.sh`. If installation fails, run `sh diagnose-linux.sh` and retain the output. The installer does not automatically change system permissions.
 
-Extract the release ZIP, open a terminal in the project folder and follow the README. On Windows run `.\setup-windows.ps1` in a normal PowerShell window. On Linux Mint run `sh setup-linux.sh` as your normal desktop user.
+Try several tracks with Canvas, including a track longer than a minute, a track without Canvas, pause/resume and skipping. Check the Playback status in settings if video does not start. Live Spotify playback and a fresh Linux Mint installation still need testing.
 
-Linux setup targets the native APT Spotify package. If it is unavailable, follow Spotify's official Debian / Ubuntu installation instructions first. Sign in to Spotify once and close it before applying the addon. Spotify updates can affect compatibility.
-
-The project is independent of Spotify. Spotify, artwork and lyrics remain subject to their respective terms and rights.
+The project remains independent of Spotify and is distributed under the MIT License.
