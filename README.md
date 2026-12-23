@@ -7,6 +7,10 @@ Made with GPT6 Luna
 Example of triple-canvas + lyrics + cover mode:
 <img width="2559" height="1439" alt="grafik" src="https://github.com/user-attachments/assets/476dcd4b-079d-43ce-86e1-5797dd41d362" />
 
+Example of cover + artist mode
+<img width="1919" height="1078" alt="grafik" src="https://github.com/user-attachments/assets/b5a98ac8-1c84-4f4a-bf29-aa4f18eb3e1d" />
+
+
 ## Features
 
 - Canvas rendering with an optional HD mode using the resolution and frame rate available from Spotify.
