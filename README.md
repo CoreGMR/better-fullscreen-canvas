@@ -108,7 +108,11 @@ Open Triple Canvas from the Spicetify top bar. Hover over the Now Playing badge 
 
 **Prefer Canvas** shows artwork while Spotify has no playable Canvas, then fades in the video when frames arrive. It does not rotate away from a playing Canvas. **Current track artwork** and **Artwork for all tracks** explicitly select artwork. The Playback section reports the current state and media error numbers. Error 4 means the media source could not be played by the embedded player.
 
-Lyrics availability is checked through Spotify when a track changes. Big Lyrics requires synchronized lines. Spotify determines which images, videos, and lyrics are available.
+Lyrics availability is checked through Spotify when a track changes. Big Lyrics requires synchronized lines and is remembered: once enabled, tracks with timed lyrics open in Big Lyrics again, even after a track without lyrics. Spotify determines which images, videos, and lyrics are available.
+
+## Known issues
+
+- **Canvas half-loads after a Skip (Media error 4):** When skipping to a track quickly, Spotify sometimes mounts the Canvas panel but never delivers the video stream, so the view stays on artwork and the playback status shows **Media error 4** (source not supported). Letting the track play fully from the start is reliable. Triple Canvas detects the dead stream, re-requests the Canvas, nudges Spotify's Canvas control, and keeps retrying, but the underlying race is inside Spotify's Canvas delivery and cannot be fully fixed from the extension.
 
 ## Synchronization
 

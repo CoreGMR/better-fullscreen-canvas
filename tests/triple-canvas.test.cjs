@@ -77,7 +77,7 @@ function fixture(noLyrics=false) {
     for(const [key,t] of [...timers]) if(!t.interval && t.ms===50) {timers.delete(key); t.f()}
     for(const t of [...timers.values()]) if(t.interval && t.ms===1000) t.f();
   };
-  return {doc,root,open,player,listeners,byClass,byLabel,idle,tick,requests,Video,setProgress:n=>progress=n,
+  return {doc,root,open,player,sp,listeners,byClass,byLabel,idle,tick,requests,Video,setProgress:n=>progress=n,
     setPlaying:n=>playing=n};
 }
 
@@ -160,7 +160,7 @@ test('unlabelled Spotify canvas is recognized when the canvas ID is present',asy
   native.readyState=2; native.videoWidth=720; native.videoHeight=1280; native.paused=false;
   f.doc.querySelectorAll=()=>[native];
   f.player.data.item.metadata['canvas.fileId']='example';
-  f.listeners.songchange();
+  f.listeners.songchange(); f.tick(13000);
   assert.equal(f.byClass('tc-screen').hidden,false);
 });
 
@@ -201,6 +201,7 @@ test('a skipped track does not reuse the previous native video source',async()=>
   f.listeners.songchange();
   assert.equal(f.byClass('tc-screen').hidden,true);
   native.src='blob:new'; f.doc.emit('loadeddata',{target:native});
+  f.tick(13000);
   assert.equal(f.byClass('tc-screen').hidden,false);
 });
 
@@ -211,4 +212,35 @@ test('media error 4 is shown in playback status',async()=>{
   const owned=f.root.children.find(el=>el.tagName==='VIDEO');
   owned.error={code:4}; owned.emit('error'); f.tick(1000);
   assert.match(f.byClass('tc-canvas-status').textContent,/Media error 4.*unsupported/);
+});
+
+test('a new track shows artwork during the cover intro before Canvas',async()=>{
+  const f=fixture(); await f.open();
+  const native=new f.Video();
+  native.readyState=2; native.videoWidth=720; native.videoHeight=1280; native.paused=false;
+  f.player.data.item.metadata['canvas.fileId']='example';
+  f.doc.querySelectorAll=()=>[native];
+  f.listeners.songchange();
+  assert.equal(f.root.classList.contains('tc-has-canvas'),false);
+  native.currentTime=1; f.tick(13000);
+  assert.equal(f.root.classList.contains('tc-has-canvas'),true);
+});
+
+test('remembered Big Lyrics mode re-arms after a track without lyrics',async()=>{
+  const f=fixture(); await f.open();
+  const get=f.sp.CosmosAsync.get;
+  const big=f.byLabel('Big Lyrics');
+  big.emit('click');
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(f.root.classList.contains('tc-big-lyrics'),true);
+  f.sp.CosmosAsync.get=async()=>({});
+  f.player.data.item={uri:'spotify:track:none',metadata:{title:'Silent',artist_name:'Artist'}};
+  f.listeners.songchange();
+  for(let i=0;i<4;i++) await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(f.root.classList.contains('tc-big-lyrics'),false);
+  f.sp.CosmosAsync.get=get;
+  f.player.data.item={uri:'spotify:track:second',metadata:{title:'Second',artist_name:'Artist'}};
+  f.listeners.songchange();
+  for(let i=0;i<4;i++) await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(f.root.classList.contains('tc-big-lyrics'),true);
 });

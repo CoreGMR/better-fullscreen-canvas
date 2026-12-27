@@ -1,6 +1,6 @@
 // NAME: Triple Canvas
 // DESCRIPTION: Fullscreen Canvas with Spotify-style controls and track typography.
-// VERSION: 1.0.1
+// VERSION: 1.1.0
 (function tripleCanvas() {
   if (!window.Spicetify?.Player || !Spicetify.Topbar) {
     setTimeout(tripleCanvas, 300);
@@ -157,8 +157,8 @@
     #triple-canvas-view .tc-ticker-track { filter:drop-shadow(0 2px 5px #0009); }
     #triple-canvas-view .tc-lyrics::before, #triple-canvas-view .tc-lyrics::after {
       content:""; display:block; height:21vh; pointer-events:none; }
-    #triple-canvas-view.tc-overlay-on.tc-has-canvas.tc-lyrics-layout:not(.tc-big-lyrics) .tc-lyrics { left:50%; right:auto;
-      transform:translate(-50%,-50%); width:48%; }
+    #triple-canvas-view.tc-overlay-on.tc-has-canvas.tc-lyrics-layout:not(.tc-big-lyrics) .tc-lyrics { left:auto; top:50%;
+      right:8%; bottom:auto; transform:translateY(-50%); width:43%; max-height:62vh; }
     #triple-canvas-view.tc-overlay-on.tc-has-canvas.tc-lyrics-layout .tc-overlay-cover { left:19%; width:min(24vh,23vw); }
     #triple-canvas-view.tc-scene-artist .tc-album-stage { display:none !important; }
     #triple-canvas-view.tc-scene-artist .tc-artist-bg { opacity:1; }
@@ -167,8 +167,8 @@
     @keyframes tc-scene-in { from { opacity:.15; } to { opacity:1; } }
     #triple-canvas-view .tc-lyrics::before, #triple-canvas-view .tc-lyrics::after {
       content:""; display:block; height:21vh; pointer-events:none; }
-    #triple-canvas-view.tc-overlay-on.tc-has-canvas.tc-lyrics-layout:not(.tc-big-lyrics) .tc-lyrics { left:50%; right:auto;
-      transform:translate(-50%,-50%); width:48%; }
+    #triple-canvas-view.tc-overlay-on.tc-has-canvas.tc-lyrics-layout:not(.tc-big-lyrics) .tc-lyrics { left:auto; top:50%;
+      right:8%; bottom:auto; transform:translateY(-50%); width:43%; max-height:62vh; }
     #triple-canvas-view.tc-overlay-on.tc-has-canvas.tc-lyrics-layout .tc-overlay-cover { left:19%; width:min(24vh,23vw); }
     #triple-canvas-view.tc-idle .tc-rail { opacity:1; }
     #triple-canvas-view .tc-ticker-text { font-size:clamp(23px,3.2vh,44px); text-shadow:0 2px 8px #000b; }
@@ -528,6 +528,8 @@
   }
   const bigButton=button(settings,'lyrics','Big Lyrics',() => {
     bigLyrics=!bigLyrics;
+    bigLyricsWanted=bigLyrics;
+    preference('big',bigLyrics);
     if (bigLyrics && !lyricsOn) setLyrics(true);
     root.classList.toggle('tc-big-lyrics',bigLyrics);
     bigStage.hidden=!bigLyrics;
@@ -559,12 +561,13 @@
   let manual = false, dismissed = false, active = false;
   let source = '', nativeVideo = null, frameTimer = 0, idleTimer = 0, lastMediaTime = -1;
   let canvasTrackUri='', canvasTrackUrl='', retryAt=0, failedCanvasUrl='', canvasFailure=0;
-  let lastFrameAt=0, lastRecoveryAt=0, playbackIssue='', nativeStallResetUri='';
+  let lastFrameAt=0, lastRecoveryAt=0, playbackIssue='', nativeStallResetUri='', waitingCanvasSince=0, coverIntroUntil=0;
+  const coverIntroMs=12000; // artwork first, Canvas after 12 s of a new track
   let lastProgressInput=null, lastProgressTime=-1, nativeBindingSrc='', previousNative=null;
   let frameRaf=false;
   let trackVersion = 0, seeking = false, monitor = 0, lastSignature = '';
   let lastPlaying=null, lastPointer=null, tickerText='', tickerOn=false;
-  let lyricsOn=false, bigLyrics=false, lyricUri='', lyricVersion=0, lyricLines=[], lyricSynced=false, lyricIndex=-2;
+  let lyricsOn=false, bigLyrics=false, bigLyricsWanted=false, lyricUri='', lyricVersion=0, lyricLines=[], lyricSynced=false, lyricIndex=-2;
   const lyricCache=new Map();
   let probedUri=null;
   const preference=(key,value) => {
@@ -795,6 +798,13 @@
       if (typeof data.copyright==='string' && data.copyright) {
         make('div','tc-lyrics-credit',lyricsPanel).textContent=data.copyright;
       }
+      if (!bigLyrics && lyricSynced && bigLyricsWanted) {
+        // Remembered Big Lyrics preference: re-arm big mode for the new track.
+        bigLyrics=true;
+        root.classList.add('tc-big-lyrics');
+        bigStage.hidden=false;
+        bigButton.setAttribute('aria-pressed','true');
+      }
       updateLyricPosition(safely(()=>Spicetify.Player.getProgress(),0)||0);
     } catch (_) {
       if (version===lyricVersion && lyricsOn) lyricMessage('Lyrics could not be loaded.');
@@ -839,10 +849,16 @@
   }
   function videoMode(on) {
     if (forcedCover()) on=false;
+    // Cover intro: the first seconds of a track keep the artwork, Canvas fades in afterwards.
+    if (on && coverIntroUntil && Date.now() < coverIntroUntil) on=false;
     root.classList.toggle('tc-has-canvas',on);
     overlayCover.hidden=!(overlayOn && on && !!overlayCover.getAttribute('src'));
     overlayGlow.hidden=overlayCover.hidden;
     if (screenCanvas.hidden===!on) return;
+    if (on) {
+      root.classList.add('tc-scene-transition');
+      recoveryTimers.push(setTimeout(() => root.classList.remove('tc-scene-transition'),1500));
+    }
     screenCanvas.hidden=!on;
     // Keep artwork underneath the canvas so the first frame can fade in.
     pictures.hidden=false;
@@ -858,6 +874,9 @@
       const sw=input.videoWidth, sh=input.videoHeight, ratio=190/320;
       let cw=sw, ch=sh;
       if (sw/sh > ratio) cw=sh*ratio; else ch=sw/ratio;
+      // Spotify burns a thin dark band into the canvas edges; trimming removes it from the seams.
+      const trim=Math.max(1,Math.round(Math.min(cw,ch)*0.015));
+      cw=Math.max(1,cw-2*trim); ch=Math.max(1,ch-2*trim);
       try {
         // In HD mode retain the source pixels in the cropped frame.
         const fw=highQuality ? Math.max(1,Math.round(cw)) : 190;
@@ -1051,6 +1070,7 @@
       lastProgressInput=null; lastProgressTime=-1;
       currentGenre=''; resolvedArtistImage=''; canvasActivationAttempted=false;
       lastFrameAt=Date.now(); lastRecoveryAt=0; playbackIssue=''; nativeStallResetUri=''; updateAccent(meta.art);
+      coverIntroUntil=Date.now()+coverIntroMs;
     }
     renderTickers(title.textContent,artist.textContent);
     right.main.textContent=meta.album_title || 'Spotify';
@@ -1090,6 +1110,22 @@
     }
   }
   let canvasActivationAttempted=false, lastCanvasActivation=0;
+  // Spotify can leave a half-mounted Canvas stream behind after a fast Skip.
+  // A full pointer sequence on the Canvas host wakes that stream up again.
+  function canvasNudge() {
+    try {
+      const hosts=[...document.querySelectorAll('[data-testid*="canvas" i]')].slice(0,4);
+      for (const host of hosts) {
+        for (const type of ['pointerdown','mousedown','pointerup','mouseup','click']) {
+          const event=typeof PointerEvent==='function' ?
+            new PointerEvent(type,{bubbles:true,cancelable:true,pointerId:1,clientX:1,clientY:1,button:0}) :
+            new Event(type,{bubbles:true,cancelable:true});
+          host.dispatchEvent(event);
+        }
+      }
+      Spicetify.Fullscreen?.setActive?.(true);
+    } catch (_) {}
+  }
   function enableNativeCanvas() {
     if (canvasActivationAttempted && Date.now()-lastCanvasActivation<5000) return;
     const toggle=[...document.querySelectorAll('button')].find(el => {
@@ -1119,8 +1155,14 @@
       guarded(updateTrack)(); showUI();
       clearInterval(monitor);
       monitor=setInterval(guarded(() => {
-        if (!source && !nativeVideo) enableNativeCanvas();
         const m=readTrack();
+        if (!source && !nativeVideo) {
+          enableNativeCanvas();
+          if (playingNow() && (m['canvas.fileId'] || m['canvas.url'])) {
+            if (!waitingCanvasSince) waitingCanvasSince=Date.now();
+            else if (Date.now()-waitingCanvasSince>15000) { waitingCanvasSince=Date.now(); canvasNudge(); }
+          } else waitingCanvasSince=0;
+        }
         const key=signature(m);
         applyArtistImage(resolvedArtistImage || m.artistImage || m.art);
         const native=nativeCanvas(m);
@@ -1136,6 +1178,7 @@
           if (nativeVideo && now-lastFrameAt>12000 && nativeStallResetUri!==m.uri) {
             nativeStallResetUri=m.uri;
             refreshSpotifyCanvas(m.uri,true);
+            canvasNudge();
           }
         }
         const error=video.error?.code || canvasFailure;
@@ -1198,6 +1241,17 @@
   video.addEventListener('stalled',() => { retryAt=Date.now()+1500; });
   video.addEventListener('ended',() => {
     if (active && source && playingNow()) { video.currentTime=0; syncPlay(); }
+  });
+  screenCanvas.addEventListener('error',() => {
+    // Half-mounted Canvas streams surface here after a fast Skip: treat code 4
+    // like the source video's unsupported-media error so the retry paths engage.
+    stopFrames(); videoMode(false); retryAt=Date.now()+1500;
+    if (screenCanvas.error?.code===4) {
+      canvasFailure=4;
+      playbackIssue='';
+      guarded(updateTrack)();
+      guarded(refreshSpotifyCanvas)(readTrack().uri,true);
+    }
   });
   for (const event of ['loadeddata','playing','emptied']) {
     document.addEventListener(event,e => {
@@ -1281,6 +1335,7 @@
 
   highQuality=preference('hd')==='true';
   hdButton.setAttribute('aria-pressed',String(highQuality));
+  bigLyricsWanted=preference('big')==='true';
   setTicker(preference('ticker')==='true');
   setLyrics(false);
   guarded(updateTrack)(); guarded(reconcile)();
