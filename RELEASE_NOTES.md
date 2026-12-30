@@ -1,3 +1,18 @@
+# Triple Canvas 1.2.0
+
+## Changes
+
+- Keep Canvas activation on the direct playback path; track changes no longer switch Spotify into its artist image view to fetch artwork.
+- Split the scrolling track title and artist into separate labels. The artist name is smaller and uses a muted accent color.
+- Keep the best available Spotify artist image source, capped at 4K when a source at or below that size is available.
+
+## Testing
+
+- `node --check src/triple-canvas.js`
+- `node --test tests/triple-canvas.test.cjs` (19 tests passed)
+
+Live playback should still be checked in Spotify after installation, especially across track skips.
+
 # Triple Canvas 1.0.1
 
 ## Changes
