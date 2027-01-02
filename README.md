@@ -3,7 +3,7 @@
 A Spicetify extension for Spotify Desktop with three synchronized Canvas panels, artwork scenes, and fullscreen controls.
 Or as i call it: Spotify Party Mode
 
-Made with GPT6 Luna
+Made with GPT6 Luna and Claude Opus 5.6
 
 Example of triple-canvas + lyrics + cover mode:
 <img width="1919" height="1079" alt="grafik" src="https://github.com/user-attachments/assets/fbe1ae35-838a-48b3-93ce-8ec05ceb4116" />
