@@ -498,6 +498,27 @@ test('Spotify is not nudged while artwork is selected, and its toggle is never c
   assert.ok(hit.includes('host')); assert.ok(!hit.includes('toggle'));
 });
 
+test('an old Canvas stays away from a track without one, even if its source reloads or the skip happened while closed',async()=>{
+  const f=fixture(); const v=nativeVideo(f,'blob:a'); f.doc.querySelectorAll=s=>s==='video'?[v]:[];
+  f.player.data.item=track('a',{'canvas.fileId':'a'}); await f.open(); await f.run(9000,50,advance(v));
+  f.player.data.item=track('c'); f.listeners.songchange();
+  v.closest=()=>({}); f.doc.emit('emptied',{target:v}); f.doc.emit('loadeddata',{target:v});
+  await f.run(9000,50,advance(v)); assert.equal(f.byClass('tc-screen').hidden,true);
+  f.byLabel('Close fullscreen').emit('click'); await flush();
+  f.player.data.item=track('b',{'canvas.fileId':'b'}); f.listeners.songchange();
+  v.src='blob:b'; f.doc.emit('loadeddata',{target:v});
+  f.player.data.item=track('d'); f.listeners.songchange(); await f.open();
+  await f.run(9000,50,advance(v)); assert.equal(f.byClass('tc-screen').hidden,true);
+});
+
+test('waiting for a Canvas nudges Spotify at most three times per track',async()=>{
+  const f=fixture(); const host=f.doc.createElement('div'); let clicks=0;
+  host.dispatchEvent=e=>{if(e.type==='click')clicks++};
+  f.doc.querySelectorAll=s=>s.includes('canvas')?[host]:[];
+  f.player.data.item=track('a',{'canvas.fileId':'a'}); await f.open(); await f.run(120000,250);
+  assert.equal(clicks,3);
+});
+
 test('lyrics controls survive closing during the request and a failed request',async()=>{
   const f=fixture(); let settle;
   f.sp.CosmosAsync.get=()=>new Promise((yes,no)=>{settle={yes,no}});

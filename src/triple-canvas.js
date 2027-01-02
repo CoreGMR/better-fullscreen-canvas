@@ -262,7 +262,7 @@
       background:#202020f2; backdrop-filter:blur(22px); border-radius:18px; box-shadow:0 12px 32px #0006; }
     #triple-canvas-view .tc-badge:hover .tc-settings.tc-settings-panel,
     #triple-canvas-view.tc-settings-open .tc-badge .tc-settings.tc-settings-panel { display:flex; }
-    #triple-canvas-view .tc-badge:has(:focus-visible) .tc-settings.tc-settings-panel { display:flex; }
+    #triple-canvas-view .tc-badge:focus-within .tc-settings.tc-settings-panel { display:flex; }
     #triple-canvas-view .tc-setting-group { display:flex; flex-direction:column; gap:4px; min-width:0; }
     #triple-canvas-view .tc-canvas-status { font-size:10px; color:#b3b3b3; align-self:center; max-width:110px; white-space:normal; }
     #triple-canvas-view .tc-group-title { font-size:10px; text-transform:uppercase; color:#b3b3b3; letter-spacing:.12em; padding:4px 8px; }
@@ -375,6 +375,7 @@
       #triple-canvas-view.tc-lyrics-layout .tc-lyrics,
       #triple-canvas-view.tc-overlay-on.tc-has-canvas.tc-lyrics-layout:not(.tc-big-lyrics) .tc-lyrics { top:auto; bottom:165px; left:50%; right:auto;
         transform:translateX(-50%); width:calc(100% - 90px); max-height:30vh; }
+      #triple-canvas-view.tc-lyrics-layout .tc-lyrics::before, #triple-canvas-view.tc-lyrics-layout .tc-lyrics::after { height:12vh; }
       #triple-canvas-view.tc-lyrics-layout.tc-cover-mode .tc-album-stage,
       #triple-canvas-view.tc-lyrics-pending.tc-cover-mode .tc-album-stage { left:50%; top:28%; }
       #triple-canvas-view.tc-has-canvas.tc-overlay-on.tc-lyrics-layout:not(.tc-cover-mode) .tc-overlay-cover { left:50%; top:28%; }
@@ -640,7 +641,7 @@
   let manual = false, dismissed = false, active = false;
   let source = '', nativeVideo = null, frameTimer = 0, idleTimer = 0, lastMediaTime = -1;
   let canvasTrackUri='', canvasTrackUrl='', retryAt=0, failedCanvasUrl='', canvasFailure=0;
-  let lastFrameAt=0, lastRecoveryAt=0, playbackIssue='', nativeStallResetUri='', waitingCanvasSince=0, trackIntroUntil=0;
+  let lastFrameAt=0, lastRecoveryAt=0, playbackIssue='', nativeStallResetUri='', waitingCanvasSince=0, canvasNudges=0, trackIntroUntil=0;
   let canvasIntroIdentity='', canvasEnterTimer=0;
   let introIdentity='', introTimers=[];
   let lastProgressInput=null, lastProgressTime=-1, nativeBindingSrc='', nativeBindingUri='', nativeBindingFileId='';
@@ -992,7 +993,8 @@
     } else updateProgress();
     showUI();
   });
-  // Dragging a slider back to where it started fires no change event. Mouseup comes after change; pointerup does not.
+  // Dragging a slider back to where it started fires no change event.
+  // Change fires while mouseup is handled, so the cleanup has to wait for the next task.
   for (const type of ['mouseup','touchend','pointercancel']) window.addEventListener(type,() => {
     if (volumeDragging) releaseVolume();
     setTimeout(() => {
@@ -1270,7 +1272,7 @@
       const oldNative=nativeVideo || closedNative;
       closedNative=null;
       if (oldNative && nativeBindingSrc) previousNative={video:oldNative,src:nativeBindingSrc,uri:nativeBindingUri,fileId:nativeBindingFileId};
-      waitingCanvasSince=0; nativeResetUri=''; errorResetUri='';
+      waitingCanvasSince=0; canvasNudges=0; nativeResetUri=''; errorResetUri='';
       // Retry failed artist lookups and images once per track.
       failedArtists.forEach(uri => artists.delete(uri)); failedArtists.clear(); failedArtistImages.clear();
       lastProgressInput=null; lastProgressTime=-1;
@@ -1371,8 +1373,8 @@
     // Keep a close that happened while fullscreen was still being entered.
     if (!full && !(dismissed && Date.now()<pendingUntil)) dismissed=false;
     const on=(manual || full) && !dismissed;
-    // Moving the node pauses its video.
-    if (on && attachRoot() && active) guarded(syncPlay)();
+    // Moving the node pauses its video and resets the lyrics scroll position.
+    if (on && attachRoot() && active) { guarded(syncPlay)(); scrollToLyric(); }
     if (on === active) return;
     active=on; root.hidden=!on;
     if (on) {
@@ -1394,7 +1396,9 @@
           enableNativeCanvas();
           if (!forcedCover() && playingNow() && (m['canvas.fileId'] || m['canvas.url'])) {
             if (!waitingCanvasSince) waitingCanvasSince=Date.now();
-            else if (Date.now()-waitingCanvasSince>15000) { waitingCanvasSince=Date.now(); canvasNudge(); }
+            else if (Date.now()-waitingCanvasSince>15000 && canvasNudges<3) {
+              canvasNudges++; waitingCanvasSince=Date.now(); canvasNudge();
+            }
           } else waitingCanvasSince=0;
         } else if (nativeVideo) waitingCanvasSince=0;
         const key=signature(m);
@@ -1501,9 +1505,14 @@
   for (const event of ['loadeddata','playing','emptied']) {
     document.addEventListener(event,e => {
       // Spotify loads something new into the old element, so it no longer belongs to the previous track.
-      if (previousNative && e.target===previousNative.video && event!=='playing') previousNative=null;
+      // Reloading the unchanged source only counts if this track has a Canvas at all.
+      if (previousNative && e.target===previousNative.video && event!=='playing') {
+        const meta=readTrack();
+        if (sourceOf(e.target)!==previousNative.src || meta['canvas.fileId'] || meta['canvas.url']) previousNative=null;
+      }
       if (active && event==='playing' && e.target===nativeVideo && playingNow() && !frameTimer) draw();
-      if (active && e.target instanceof HTMLVideoElement && e.target !== video &&
+      // Keep track of the video while closed too, so that it is known to be old after the next skip.
+      if (e.target instanceof HTMLVideoElement && e.target !== video &&
           nativeCanvas(readTrack()) !== nativeVideo) guarded(updateTrack)();
     },true);
   }
