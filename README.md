@@ -53,11 +53,11 @@ If WinGet is missing, install **App Installer** from Microsoft or use the manual
 
 ### Linux Mint
 
-Note: If you installed Spotify from your OS Apps Store, you may need to grant write permissions (see https://spicetify.app/docs/getting-started)
+Note: Once Spotify is installed from the APT package, you may need to grant write permissions before applying the addon (see https://spicetify.app/docs/getting-started)
 
 ```sh
-sudo chmod a+wr /opt/spotify
-sudo chmod a+wr /opt/spotify/Apps -R
+sudo chmod a+wr /usr/share/spotify
+sudo chmod a+wr /usr/share/spotify/Apps -R
 ```
 
 Use the native APT Spotify package for this setup. Snap and Flatpak installations are not handled by the setup script. Open a terminal as your normal desktop user.
@@ -98,13 +98,13 @@ The addon installers back up an existing extension and reuse an existing Spiceti
 - **Spicetify command not found** — Open a new terminal after installation. Check `spicetify --version` and the official setup guide.
 - **Linux package not found** — Follow Spotify's Debian / Ubuntu instructions and retry. The script does not replace existing Snap or Flatpak installations.
 - **Permission denied on Linux** — Follow the official Spicetify Linux setup for your installation type. Run Spicetify as your normal user, never with `sudo`.
-- **PowerShell blocks the script** — Check your organization's script policy. You can inspect the scripts in a text editor and follow the manual installation steps instead.
+- **PowerShell blocks the script** — Check your organization's script policy. After inspecting the scripts in a text editor, you can allow a single run with `powershell -ExecutionPolicy Bypass -File .\setup-windows.ps1` (or `.\install.ps1`). A policy set by your organization still applies.
 - **Apply fails after a Spotify update** — Check Spicetify compatibility and its [update instructions](https://spicetify.app/docs/getting-started#updating). A compatible Spicetify release may be needed. Keep the error output when reporting an issue.
 - **Addon missing** — Fully exit and reopen Spotify. Check `spicetify config extensions` for `triple-canvas.js` and rerun the addon installer if needed.
 
 ## Usage
 
-Open Triple Canvas from the Spicetify top bar. Hover over the Now Playing badge or select its settings button to open the grouped controls. Press **T** to toggle scrolling text, **L** to toggle lyrics, **Space** to play or pause, arrow keys to skip, and **Esc** to close.
+Open Triple Canvas from the Spicetify top bar. Hover over the Now Playing badge or select its settings button to open the grouped controls. Press **L** to toggle lyrics, **Space** to play or pause, arrow keys to skip, and **Esc** to close.
 
 **Prefer Canvas** shows artwork while Spotify has no playable Canvas, then fades in the video when frames arrive. It does not rotate away from a playing Canvas. **Current track artwork** and **Artwork for all tracks** explicitly select artwork. The Playback section reports the current state and media error numbers. Error 4 means the media source could not be played by the embedded player.
 

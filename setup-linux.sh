@@ -32,17 +32,19 @@ if ! command -v spicetify >/dev/null 2>&1; then
   installer=$(mktemp)
   trap 'rm -f "$installer"' EXIT
   curl -fsSL https://raw.githubusercontent.com/spicetify/cli/main/install.sh -o "$installer"
-  sh "$installer"
+  # The optional Marketplace step of the installer fails until Spotify has been set up once.
+  sh "$installer" || printf '%s\n' 'The Spicetify installer reported an error. Checking the installation.' >&2
   PATH="$HOME/.spicetify:$PATH"
   export PATH
 fi
 command -v spicetify >/dev/null 2>&1 || fail 'Spicetify not found. Open a new terminal and run this script again.'
 
-if [ ! -f "$HOME/.config/spotify/prefs" ]; then
+prefs="${XDG_CONFIG_HOME:-$HOME/.config}/spotify/prefs"
+if [ ! -f "$prefs" ]; then
   printf '%s\n' 'Open Spotify, sign in, leave it open for at least 60 seconds, then close it completely.'
   printf 'Press Enter when ready: '
   read -r ready || exit 1
-  [ -f "$HOME/.config/spotify/prefs" ] || fail 'Spotify preferences not found. Finish the first sign-in and retry.'
+  [ -f "$prefs" ] || fail 'Spotify preferences not found. Finish the first sign-in and retry.'
 fi
 confirm 'Close Spotify completely, then apply Triple Canvas now?' || fail 'Apply cancelled.'
 if command -v pgrep >/dev/null 2>&1 && pgrep -x spotify >/dev/null 2>&1; then

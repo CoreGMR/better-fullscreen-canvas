@@ -1,6 +1,6 @@
 // NAME: Triple Canvas
 // DESCRIPTION: Fullscreen Canvas with Spotify-style controls and track typography.
-// VERSION: 1.1.0
+// VERSION: 1.2.0
 (function tripleCanvas() {
   if (!window.Spicetify?.Player || !Spicetify.Topbar) {
     setTimeout(tripleCanvas, 300);
@@ -67,7 +67,7 @@
     #triple-canvas-view .tc-seams { position:absolute; inset:0; z-index:1; pointer-events:none;
       background:linear-gradient(to right,transparent calc(33.333% - 1px),#0005 33.333%,transparent calc(33.333% + 1px),
         transparent calc(66.666% - 1px),#0005 66.666%,transparent calc(66.666% + 1px)); }
-    #triple-canvas-view .tc-rail { position:absolute; top:0; bottom:0; width:48px; display:flex;
+    #triple-canvas-view .tc-rail { isolation:isolate; position:absolute; top:0; bottom:0; width:48px; display:flex;
       align-items:center; justify-content:center; pointer-events:none; text-shadow:0 1px 5px #000b;
       transition:opacity .3s ease; }
     #triple-canvas-view .tc-left { left:0; background:linear-gradient(90deg,#101010b8,transparent); }
@@ -83,7 +83,7 @@
     #triple-canvas-view .tc-rule { width:2px; height:22px; background:#1ed760; border-radius:3px; flex:none; }
     #triple-canvas-view .tc-rail-content.tc-enter { animation:tc-type-in .42s ease-out both; }
     @keyframes tc-type-in { from { opacity:0; letter-spacing:.08em; } to { opacity:1; letter-spacing:0; } }
-    #triple-canvas-view .tc-ui { position:absolute; inset:0; pointer-events:none; opacity:1; transition:opacity .25s ease; }
+    #triple-canvas-view .tc-ui { position:absolute; z-index:5; inset:0; pointer-events:none; opacity:1; transition:opacity .25s ease; }
     #triple-canvas-view.tc-idle .tc-ui, #triple-canvas-view.tc-idle .tc-rail { opacity:0; }
     #triple-canvas-view.tc-idle .tc-ui .tc-dock, #triple-canvas-view.tc-idle .tc-ui .tc-close { pointer-events:none; }
     #triple-canvas-view .tc-ticker { display:none; position:absolute; inset:0; overflow:hidden; }
@@ -102,7 +102,7 @@
     #triple-canvas-view .tc-ticker-separator { width:3px; height:18px; border-radius:3px; background:#1ed760; }
     #triple-canvas-view:not(.tc-playing) .tc-ticker-track { animation-play-state:paused; }
     @keyframes tc-ticker-up { from { transform:translateY(0); } to { transform:translateY(-50%); } }
-    #triple-canvas-view .tc-lyrics { position:absolute; left:50%; bottom:175px; transform:translateX(-50%);
+    #triple-canvas-view .tc-lyrics { position:absolute; z-index:1; left:50%; bottom:175px; transform:translateX(-50%);
       width:min(860px,calc(100% - 150px)); max-height:24vh; overflow:auto; text-align:center;
       padding:14px 28px; box-sizing:border-box; border-radius:20px; border:1px solid #ffffff30;
       background:linear-gradient(135deg,#ffffff22,#ffffff0c); backdrop-filter:blur(24px) saturate(135%);
@@ -176,15 +176,13 @@
     #triple-canvas-view .tc-ticker-text { font-size:clamp(20px,2.7vh,36px);
       text-shadow:0 2px 6px #000b; }
     #triple-canvas-view .tc-ticker-track { filter:drop-shadow(0 2px 5px #0009); }
-    #triple-canvas-view .tc-lyrics::before, #triple-canvas-view .tc-lyrics::after {
+    #triple-canvas-view.tc-lyrics-layout .tc-lyrics::before, #triple-canvas-view.tc-lyrics-layout .tc-lyrics::after {
       content:""; display:block; height:21vh; pointer-events:none; }
     #triple-canvas-view.tc-overlay-on.tc-has-canvas.tc-lyrics-layout:not(.tc-big-lyrics) .tc-lyrics { left:auto; top:50%;
       right:8%; bottom:auto; transform:translateY(-50%); width:43%; max-height:62vh; }
     #triple-canvas-view.tc-overlay-on.tc-has-canvas.tc-lyrics-layout .tc-overlay-cover { left:19%; width:min(24vh,23vw); }
     #triple-canvas-view.tc-scene-artist .tc-album-stage { display:none !important; }
     #triple-canvas-view.tc-scene-artist .tc-artist-bg { opacity:1; }
-    #triple-canvas-view .tc-lyrics::before, #triple-canvas-view .tc-lyrics::after {
-      content:""; display:block; height:21vh; pointer-events:none; }
     #triple-canvas-view.tc-overlay-on.tc-has-canvas.tc-lyrics-layout:not(.tc-big-lyrics) .tc-lyrics { left:auto; top:50%;
       right:8%; bottom:auto; transform:translateY(-50%); width:43%; max-height:62vh; }
     #triple-canvas-view.tc-overlay-on.tc-has-canvas.tc-lyrics-layout .tc-overlay-cover { left:19%; width:min(24vh,23vw); }
@@ -226,7 +224,7 @@
     #triple-canvas-view.tc-ticker-surge .tc-ticker-track { animation:tc-ticker-settle 4s cubic-bezier(.14,.78,.26,1) both; }
     #triple-canvas-view.tc-ticker-surge .tc-right .tc-ticker-track { animation-name:tc-ticker-settle-reverse; }
     @keyframes tc-ticker-settle { from { transform:translateY(-28vh); } to { transform:translateY(0); } }
-    @keyframes tc-ticker-settle-reverse { from { transform:translateY(28vh); } to { transform:translateY(0); } }
+    @keyframes tc-ticker-settle-reverse { from { transform:translateY(calc(-50% + 28vh)); } to { transform:translateY(-50%); } }
     #triple-canvas-view .tc-ticker-text { text-shadow:none !important; }
     #triple-canvas-view .tc-ticker-text.tc-ticker-artist { font-size:clamp(15px,2.05vh,27px); font-weight:650;
       letter-spacing:0; color:color-mix(in srgb,var(--tc-accent,#1ed760) 36%,#858585); opacity:.82; }
@@ -263,8 +261,8 @@
       transform:translateX(-50%); min-width:420px; padding:14px; gap:12px; flex-direction:row; align-items:stretch;
       background:#202020f2; backdrop-filter:blur(22px); border-radius:18px; box-shadow:0 12px 32px #0006; }
     #triple-canvas-view .tc-badge:hover .tc-settings.tc-settings-panel,
-    #triple-canvas-view .tc-badge:focus-within .tc-settings.tc-settings-panel,
     #triple-canvas-view.tc-settings-open .tc-badge .tc-settings.tc-settings-panel { display:flex; }
+    #triple-canvas-view .tc-badge:focus-within .tc-settings.tc-settings-panel { display:flex; }
     #triple-canvas-view .tc-setting-group { display:flex; flex-direction:column; gap:4px; min-width:0; }
     #triple-canvas-view .tc-canvas-status { font-size:10px; color:#b3b3b3; align-self:center; max-width:110px; white-space:normal; }
     #triple-canvas-view .tc-group-title { font-size:10px; text-transform:uppercase; color:#b3b3b3; letter-spacing:.12em; padding:4px 8px; }
@@ -335,7 +333,7 @@
     #triple-canvas-view .tc-badge:hover, #triple-canvas-view.tc-settings-open .tc-badge { padding:7px 12px; background:#242424ed; }
     #triple-canvas-view .tc-settings-panel .tc-setting-group + .tc-setting-group { border-left:1px solid #ffffff24; padding-left:12px; }
     #triple-canvas-view .tc-badge .tc-settings-panel button[aria-pressed=true] { background:#1ed76022; color:#64f299; }
-    #triple-canvas-view.tc-idle .tc-badge { pointer-events:none; }
+    #triple-canvas-view.tc-idle .tc-badge, #triple-canvas-view.tc-idle .tc-badge .tc-settings { pointer-events:none; }
     @media(max-width:600px) {
       #triple-canvas-view .tc-badge .tc-settings.tc-settings-panel { min-width:0; width:min(90vw,420px); flex-wrap:wrap; }
     }
@@ -349,8 +347,8 @@
       -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 18%,#000 82%,transparent 100%); }
     #triple-canvas-view .tc-equalizer i { background:linear-gradient(180deg,#ffffffbd,var(--tc-accent,#1ed760) 48%,
       color-mix(in srgb,var(--tc-accent,#1ed760) 58%,#111)); }
-    #triple-canvas-view .tc-equalizer::before, #triple-canvas-view .tc-rule,
-    #triple-canvas-view .tc-ticker-separator { background:var(--tc-accent,#1ed760); }
+    #triple-canvas-view .tc-rule, #triple-canvas-view .tc-ticker-separator { background:var(--tc-accent,#1ed760); }
+    #triple-canvas-view .tc-equalizer::before { background:linear-gradient(90deg,transparent,var(--tc-accent,#1ed760)); }
     #triple-canvas-view .tc-equalizer::after { background:linear-gradient(90deg,var(--tc-accent,#1ed760),transparent); }
     #triple-canvas-view .tc-badge .tc-settings-panel { border:1px solid color-mix(in srgb,var(--tc-accent,#1ed760) 28%,transparent); }
     #triple-canvas-view .tc-badge .tc-settings-panel button[aria-pressed=true] {
@@ -366,21 +364,24 @@
     #triple-canvas-view .tc-overlay-glow { filter:blur(24px); opacity:.65; transform:translate(-50%,-50%) scale(1.15); }
     #triple-canvas-view.tc-has-canvas .tc-big-line { font-size:clamp(42px,8vh,112px); }
     @media(max-width:740px) {
-      #triple-canvas-view .tc-rail { width:38px; }
+      #triple-canvas-view .tc-rail, #triple-canvas-view.tc-ticker-on .tc-rail { width:38px; }
+      #triple-canvas-view .tc-ticker-text { font-size:clamp(16px,3.2vh,24px); }
       #triple-canvas-view .tc-dock { width:calc(100% - 76px); padding:12px; bottom:12px; }
       #triple-canvas-view .tc-track-text, #triple-canvas-view .tc-cover { display:none; }
       #triple-canvas-view .tc-row { gap:3px; }
       #triple-canvas-view .tc-controls, #triple-canvas-view .tc-tools { gap:0; }
       #triple-canvas-view .tc-row { display:flex; flex-wrap:wrap; justify-content:center; }
       #triple-canvas-view .tc-lyrics { bottom:160px; }
-      #triple-canvas-view.tc-lyrics-layout .tc-lyrics { top:auto; bottom:165px; left:50%; right:auto;
+      #triple-canvas-view.tc-lyrics-layout .tc-lyrics,
+      #triple-canvas-view.tc-overlay-on.tc-has-canvas.tc-lyrics-layout:not(.tc-big-lyrics) .tc-lyrics { top:auto; bottom:165px; left:50%; right:auto;
         transform:translateX(-50%); width:calc(100% - 90px); max-height:30vh; }
+      #triple-canvas-view.tc-lyrics-layout .tc-lyrics::before, #triple-canvas-view.tc-lyrics-layout .tc-lyrics::after { height:12vh; }
       #triple-canvas-view.tc-lyrics-layout.tc-cover-mode .tc-album-stage,
       #triple-canvas-view.tc-lyrics-pending.tc-cover-mode .tc-album-stage { left:50%; top:28%; }
-      #triple-canvas-view.tc-lyrics-layout:not(.tc-cover-mode) .tc-overlay-cover { left:50%; top:28%; }
+      #triple-canvas-view.tc-has-canvas.tc-overlay-on.tc-lyrics-layout:not(.tc-cover-mode) .tc-overlay-cover { left:50%; top:28%; }
     }
     @media(prefers-reduced-motion:reduce) {
-      #triple-canvas-view *, #triple-canvas-view *::before { animation:none !important; transition:none !important; }
+      #triple-canvas-view *, #triple-canvas-view *::before, #triple-canvas-view *::after { animation:none !important; transition:none !important; }
     }
   `;
   document.head.append(style);
@@ -394,12 +395,16 @@
   root.id = 'triple-canvas-view';
   root.classList.add('tc-cover-mode');
   root.hidden = true;
+  root.tabIndex = -1;
+  root.style.outline = 'none';
   root.setAttribute('aria-label', 'Triple Canvas Fullscreen');
   const pictures = make('div','tc-picture',root);
   const artistBg = make('img','tc-artist-bg',pictures); artistBg.alt = '';
+  const failedArtistImages=new Set();
   artistBg.addEventListener('error',() => {
-    const art=readTrack().art;
-    if (art && artistBg.getAttribute('src') !== art) artistBg.src=art;
+    const art=readTrack().art, failed=artistBg.getAttribute('src');
+    if (failed && failed!==art) failedArtistImages.add(failed);
+    if (art && failed!==art) artistBg.src=art;
   });
   const shade = make('div','tc-shade',pictures);
   const artistIntro=make('div','tc-artist-intro',pictures);
@@ -467,7 +472,7 @@
   lyricsPanel.setAttribute('aria-label','Lyrics');
   lyricsPanel.tabIndex=0;
   lyricsPanel.addEventListener('keydown',e => {
-    if (['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(e.key)) e.stopPropagation();
+    if (['ArrowUp','ArrowDown','PageUp','PageDown','Home','End'].includes(e.key)) e.stopPropagation();
   });
   const ui = make('div','tc-ui',root);
   const badge = make('div','tc-badge',ui);
@@ -525,12 +530,14 @@
   const play = button(controls,'play','Play or pause',() => Spicetify.Player.togglePlay(),'tc-play');
   const nextButton = button(controls,'next','Next track',() => Spicetify.Player.next());
   const volumeRow=make('div','tc-volume',controls);
-  let previousVolume=1;
+  let previousVolume=.5, volumeDragging=false;
   const volumeButton=button(volumeRow,'volume','Mute',() => {
     const current=safely(() => Spicetify.Player.getVolume(),0) || 0;
     if (current>0) previousVolume=current;
-    Spicetify.Player.setVolume(current>0 ? 0 : previousVolume);
-    updateVolume();
+    const level=current>0 ? 0 : previousVolume;
+    Spicetify.Player.setVolume(level);
+    updateVolume(level);
+    setTimeout(() => updateVolume(),150);
   });
   const volume=make('input','',volumeRow);
   volume.type='range'; volume.min='0'; volume.max='100'; volume.value='100';
@@ -542,9 +549,12 @@
   const heart = button(tools,'heart','Save track',() => { Spicetify.Player.toggleHeart(); setTimeout(updateButtons,150); });
   const lyricsButton=button(tools,'lyrics','Toggle lyrics',() => setLyrics(!lyricsOn));
   lyricsButton.hidden=true;
-  function updateVolume() {
-    const level=safely(() => Spicetify.Player.getVolume(),null);
+  // Spotify may apply a volume change late, so callers can pass the level they just set.
+  function updateVolume(known) {
+    if (known===undefined && volumeDragging) return;
+    const level=known===undefined ? safely(() => Spicetify.Player.getVolume(),null) : known;
     if (typeof level!=='number' || !Number.isFinite(level)) return;
+    if (known===undefined && level>0) previousVolume=level;
     const percent=Math.round(Math.max(0,Math.min(1,level))*100);
     volume.value=String(percent);
     volume.style.setProperty('--fill',percent + '%');
@@ -555,9 +565,18 @@
   }
   volume.addEventListener('input',() => {
     const level=Number(volume.value)/100;
-    if (level>0) previousVolume=level;
+    volumeDragging=true;
     Spicetify.Player.setVolume(level);
-    updateVolume();
+    updateVolume(level);
+  });
+  const releaseVolume=() => setTimeout(() => {
+    if (!volumeDragging) return;
+    volumeDragging=false; updateVolume();
+  },150);
+  volume.addEventListener('change',() => {
+    const level=Number(volume.value)/100;
+    if (level>0) previousVolume=level;
+    releaseVolume();
   });
   let highQuality=false;
   const hdButton=button(tools,'hd','Toggle HD rendering',() => {
@@ -592,9 +611,10 @@
     preference('big',bigLyrics);
     if (bigLyrics && !lyricsOn) setLyrics(true);
     root.classList.toggle('tc-big-lyrics',bigLyrics);
-    bigStage.hidden=!bigLyrics;
+    bigStage.hidden=!bigLyrics || lyricIndex<0;
     if (bigLyrics && lyricIndex>=0) renderBigLine(lyricLines[lyricIndex]?.el.textContent || '');
     bigButton.setAttribute('aria-pressed',String(bigLyrics));
+    if (!bigLyrics) scrollToLyric();
   });
   bigButton.hidden=true;
   const overlayButton=button(settings,'cover','Artwork overlay',() => {
@@ -621,10 +641,14 @@
   let manual = false, dismissed = false, active = false;
   let source = '', nativeVideo = null, frameTimer = 0, idleTimer = 0, lastMediaTime = -1;
   let canvasTrackUri='', canvasTrackUrl='', retryAt=0, failedCanvasUrl='', canvasFailure=0;
-  let lastFrameAt=0, lastRecoveryAt=0, playbackIssue='', nativeStallResetUri='', waitingCanvasSince=0, trackIntroUntil=0;
+  let lastFrameAt=0, lastRecoveryAt=0, playbackIssue='', nativeStallResetUri='', waitingCanvasSince=0, canvasNudges=0, trackIntroUntil=0;
   let canvasIntroIdentity='', canvasEnterTimer=0;
   let introIdentity='', introTimers=[];
-  let lastProgressInput=null, lastProgressTime=-1, nativeBindingSrc='', previousNative=null;
+  let lastProgressInput=null, lastProgressTime=-1, nativeBindingSrc='', nativeBindingUri='', nativeBindingFileId='';
+  let previousNative=null, closedNative=null;
+  let canvasAttempts=0, failedRetryAt=0, errorResetUri='';
+  let recoveryTimers=[], nativeResetUri='', canvasRestorePending=false;
+  let pendingUntil=0, wasFullscreen=!!document.fullscreenElement, pendingSeek=null;
   let frameRaf=false;
   let trackVersion = 0, seeking = false, monitor = 0, lastSignature = '';
   let lastPlaying=null, lastPointer=null, tickerText='';
@@ -698,15 +722,15 @@
       const labels=rail===left ? leftTexts : rightTexts;
       const length=labels.reduce((n,t)=>n+t.length,0);
       const count=Math.max(2,Math.ceil((window.innerHeight || 900)/(Math.max(1,length)*10+labels.length*30))+1);
-      for (let i=0;i<count;i++) for (const label of labels) {
+      for (let i=0;i<count;i++) for (const [index,label] of labels.entries()) {
         const text=make('span','tc-ticker-text',group);
-        if (rail===left && label===artistName) text.classList.add('tc-ticker-artist');
+        if (rail===left && artistName && index===(name ? 1 : 0)) text.classList.add('tc-ticker-artist');
         text.textContent=label;
         make('span','tc-ticker-separator',group);
       }
     }
   }
-  const artists = new Map();
+  const artists = new Map(), failedArtists = new Set();
   let resolvedArtistImage='', resolvedArtistImageWidth=0;
   function safely(fn, fallback) {
     try { return fn(); } catch (_) { return fallback; }
@@ -746,10 +770,16 @@
       uri:item.uri || m.entity_uri || ''
     };
   }
+  const sourceOf = v => v.currentSrc || v.src || '';
   function nativeCanvas(meta) {
+    // A bound video keeps its binding through a short rebuffer.
+    const ready=v => v.readyState>=2 || (v===nativeVideo && v.readyState>=1 &&
+      sourceOf(v)===nativeBindingSrc && Date.now()-lastFrameAt<5000);
+    // After a skip the old video may still be mounted. Ignore it unless this track uses the same Canvas.
+    const stale=v => !!previousNative && v===previousNative.video && sourceOf(v)===previousNative.src &&
+      previousNative.uri!==meta.uri && !(previousNative.fileId && previousNative.fileId===meta['canvas.fileId']);
     const videos=[...document.querySelectorAll('video')].filter(v =>
-      v!==video && !root.contains(v) && v.readyState>=2 && v.videoWidth && !v.error &&
-      !(previousNative && v===previousNative.video && (v.currentSrc || v.src || '')===previousNative.src)
+      v!==video && !root.contains(v) && ready(v) && v.videoWidth && !v.error && !stale(v)
     );
     const marked=videos.find(v =>
       !!v.closest('[data-testid*="canvas" i], [class*="canvas" i]') ||
@@ -759,6 +789,7 @@
     // Some Spotify builds mount the Canvas video without a Canvas-labelled wrapper.
     // Only use the unlabelled fallback when Spotify reports a Canvas and it is unambiguous.
     if (meta['canvas.fileId'] && videos.length===1) return videos[0];
+    if (meta['canvas.fileId'] && nativeVideo && videos.includes(nativeVideo)) return nativeVideo;
     return null;
   }
   const fullscreen = () => !!document.fullscreenElement ||
@@ -794,6 +825,7 @@
     const repeatMode=safely(() => Spicetify.Player.getRepeat(), 0), saved=safely(() => Spicetify.Player.getHeart(), false);
     repeat.setAttribute('aria-pressed',String(!!repeatMode));
     repeat.title = repeatMode === 2 ? 'Repeat track' : 'Repeat';
+    repeat.setAttribute('aria-label',repeat.title);
     heart.setAttribute('aria-pressed',String(!!saved));
     heart.title = saved ? 'Remove from your library' : 'Save track';
     heart.setAttribute('aria-label',heart.title);
@@ -827,6 +859,13 @@
     line.textContent=text;
     line.style.setProperty('--line-animation',['tc-word-rise','tc-word-focus','tc-word-wave'][Math.abs(lyricIndex)%3] || 'tc-word-rise');
   }
+  function scrollToLyric() {
+    const el=lyricLines[lyricIndex]?.el;
+    if (!el) { lyricsPanel.scrollTop=0; return; }
+    const top=lyricsPanel.scrollTop+el.getBoundingClientRect().top-lyricsPanel.getBoundingClientRect().top;
+    const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    lyricsPanel.scrollTo({top:Math.max(0,top-lyricsPanel.clientHeight/2+el.offsetHeight/2),behavior:reduced?'instant':'smooth'});
+  }
   function updateLyricPosition(position) {
     if (!lyricsOn || !lyricSynced || !lyricLines.length) return;
     let lo=0, hi=lyricLines.length-1, found=-1;
@@ -839,16 +878,13 @@
     lyricIndex=found;
     if (found<0) {
       if (bigLyrics) bigStage.hidden=true;
+      scrollToLyric();
       return;
     }
-    if (found>=0) {
-      const el=lyricLines[found].el;
-      el.classList.add('tc-current');
-      if (bigLyrics) { bigStage.hidden=false; renderBigLine(el.textContent); }
-      const top=lyricsPanel.scrollTop+el.getBoundingClientRect().top-lyricsPanel.getBoundingClientRect().top;
-      const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      lyricsPanel.scrollTo({top:Math.max(0,top-lyricsPanel.clientHeight/2+el.offsetHeight/2),behavior:reduced?'instant':'smooth'});
-    }
+    const el=lyricLines[found].el;
+    el.classList.add('tc-current');
+    if (bigLyrics) { bigStage.hidden=false; renderBigLine(el.textContent); }
+    scrollToLyric();
   }
   function fetchLyrics(uri) {
     const match=/^spotify:track:([A-Za-z0-9]+)$/.exec(uri || '');
@@ -866,7 +902,8 @@
     probedUri=uri;
     bigButton.hidden=true; lyricsButton.hidden=true;
     const result=await fetchLyrics(uri);
-    if (!active || readTrack().uri!==uri) return;
+    // Finish even when the view was closed meanwhile; only a newer probe makes this one obsolete.
+    if (probedUri!==uri) return;
     const data=result?.lyrics;
     const available=Array.isArray(data?.lines) && data.lines.some(l=>typeof l.words==='string' && l.words.trim());
     lyricsButton.hidden=!available;
@@ -914,6 +951,7 @@
         bigStage.hidden=false;
         bigButton.setAttribute('aria-pressed','true');
       }
+      if (!lyricSynced) lyricsPanel.scrollTop=0;
       updateLyricPosition(safely(()=>Spicetify.Player.getProgress(),0)||0);
     } catch (_) {
       root.classList.remove('tc-lyrics-pending');
@@ -931,11 +969,14 @@
     if (lyricsOn) {
       const uri=readTrack().uri;
       if (root.classList.contains('tc-track-intro') && lyricUri!==uri) root.classList.add('tc-lyrics-pending');
+      // A failed request leaves no cache entry, so asking for lyrics again retries it.
+      if (active && !lyricCache.has(uri)) probeLyrics(uri);
       loadLyrics(uri);
     }
     else { ++lyricVersion; lyricUri=''; lyricLines=[]; lyricIndex=-2; }
   }
   seek.addEventListener('input',() => {
+    pendingSeek={identity:seeking && pendingSeek ? pendingSeek.identity : currentIdentity,value:Number(seek.value)};
     seeking = true;
     const f = Number(seek.value)/1000;
     seek.style.setProperty('--fill',f*100 + '%');
@@ -943,9 +984,24 @@
     showUI();
   });
   seek.addEventListener('change',() => {
-    Spicetify.Player.seek(Math.round(Number(seek.value)/1000 * (safely(() => Spicetify.Player.getDuration(), 0)||0)));
-    seeking = false; updateProgress(); showUI();
+    const target=pendingSeek;
+    pendingSeek=null; seeking=false;
+    if (target && target.identity===currentIdentity) {
+      Spicetify.Player.seek(Math.round(target.value/1000 * (safely(() => Spicetify.Player.getDuration(), 0)||0)));
+      // Spotify reports the old position for a moment after a seek.
+      setTimeout(updateProgress,200);
+    } else updateProgress();
+    showUI();
   });
+  // Dragging a slider back to where it started fires no change event.
+  // Change fires while mouseup is handled, so the cleanup has to wait for the next task.
+  for (const type of ['mouseup','touchend','pointercancel']) window.addEventListener(type,() => {
+    if (volumeDragging) releaseVolume();
+    setTimeout(() => {
+      if (!seeking) return;
+      seeking=false; pendingSeek=null; updateProgress();
+    },0);
+  },true);
   seek.addEventListener('blur',() => { seeking = false; });
   function stopFrames() {
     if (frameRaf) cancelAnimationFrame(frameTimer); else clearTimeout(frameTimer);
@@ -958,6 +1014,7 @@
     root.classList.toggle('tc-overlay-on',overlayOn);
     if (forcedCover()) videoMode(false);
     else if (active && playingNow()) syncPlay();
+    else if (active && lastProgressInput && lastProgressInput===(nativeVideo || video)) videoMode(true);
     overlayCover.hidden=!(overlayOn && !screenCanvas.hidden && !!overlayCover.getAttribute('src'));
     overlayGlow.hidden=overlayCover.hidden;
   }
@@ -989,7 +1046,7 @@
   function draw() {
     frameTimer = 0;
     const input = nativeVideo || video;
-    if (input===nativeVideo) nativeBindingSrc=input.currentSrc || input.src || nativeBindingSrc;
+    if (input===nativeVideo) nativeBindingSrc=sourceOf(input) || nativeBindingSrc;
     if (!active || input.paused || input.ended) return;
     if (input.readyState >= 2 && input.videoWidth && input.videoHeight && ctx && frameCtx &&
         input.currentTime !== lastMediaTime) {
@@ -1021,7 +1078,7 @@
         lastMediaTime=input.currentTime;
         if (input!==lastProgressInput || input.currentTime!==lastProgressTime) {
           lastProgressInput=input; lastProgressTime=input.currentTime;
-          lastFrameAt=Date.now(); playbackIssue='';
+          lastFrameAt=Date.now(); playbackIssue=''; canvasFailure=0;
         }
         videoMode(Date.now()-lastFrameAt<=5000);
       } catch (_) {
@@ -1036,6 +1093,8 @@
     const playing=!!playingNow();
     root.classList.toggle('tc-playing',playing);
     updateButtons(); updateVolume(); stopFrames();
+    // No frames arrive during a pause, which is not a stall.
+    if (playing && playing!==lastPlaying) lastFrameAt=Date.now();
     if (active && playing) {
       if (nativeVideo) {
         video.pause();
@@ -1044,15 +1103,19 @@
           const input=nativeVideo;
           input.muted=true;
           if (input.ended) { try { input.currentTime=0; } catch (_) {} }
-          Promise.resolve(input.play()).then(() => { if (active && nativeVideo===input && !frameTimer) draw(); })
-            .catch(() => { playbackIssue='Spotify video could not start'; });
+          Promise.resolve(input.play()).then(() => { if (active && playingNow() && nativeVideo===input && !frameTimer) draw(); })
+            .catch(() => { if (active && playingNow() && nativeVideo===input) playbackIssue='Spotify video could not start'; });
         }
       }
       else if (source) {
         const requested=source;
         video.play().then(() => {
-          if (active && source===requested && !frameTimer) draw();
-        }).catch(() => { playbackIssue='Video could not start'; retryAt=Date.now()+1500; });
+          if (active && playingNow() && !nativeVideo && source===requested && !frameTimer) draw();
+        }).catch(() => {
+          // Pausing or changing the source also rejects play(); that says nothing about the current track.
+          if (!active || nativeVideo || source!==requested || !playingNow()) return;
+          playbackIssue='Video could not start'; retryAt=Date.now()+1500;
+        });
       }
     } else video.pause();
     if (playing!==lastPlaying) {
@@ -1070,7 +1133,7 @@
       r.content.classList.add('tc-enter');
     }
   }
-  let accentVersion=0;
+  let accentVersion=0, accentArt=null;
   function updateAccent(url) {
     const version=++accentVersion;
     root.style.setProperty('--tc-accent','#1ed760');
@@ -1131,7 +1194,8 @@
   }
   function applyArtistImage(fallback,fallbackWidth=0) {
     const native=safely(nativeArtistImageInfo,null);
-    const url=native && native.width>=fallbackWidth ? native.url : fallback;
+    let url=native && native.width>=fallbackWidth ? native.url : fallback;
+    if (failedArtistImages.has(url)) url=readTrack().art;
     if (url && artistBg.getAttribute('src')!==url) artistBg.src=url;
   }
   async function updateArtist(meta,version) {
@@ -1146,7 +1210,7 @@
       if (!artists.has(uri)) {
         if (artists.size >= 40) artists.delete(artists.keys().next().value);
         const request=(async () => {
-          let image=null, genre='';
+          let image=null, genre='', failed=false;
           try {
             const def=Spicetify.GraphQL?.Definitions?.queryArtistOverview;
             if (def) {
@@ -1154,20 +1218,22 @@
                 uri, locale:Spicetify.Locale.getLocale(), includePrerelease:false
               });
               const artist=data?.artistUnion;
+              if (!artist) failed=true;
               const headers=artist?.visuals?.headerImage?.sources || [];
               const avatars=artist?.visuals?.avatarImage?.sources || [];
               image=bestArtistImage(avatars) || bestArtistImage(headers);
               const list=artist?.profile?.genres || artist?.genres;
               if (Array.isArray(list)) genre=list.slice(0,2).map(g=>typeof g==='string'?g:g?.name).filter(Boolean).join(' / ');
             }
-          } catch (_) {}
+          } catch (_) { failed=true; }
           if ((!genre || !image) && Spicetify.CosmosAsync) {
             try {
               const a=await Spicetify.CosmosAsync.get('https://api.spotify.com/v1/artists/' + match[1]);
               if (!genre && Array.isArray(a.genres)) genre=a.genres.slice(0,2).join(' / ');
               if (!image) image=bestArtistImage(a.images);
-            } catch (_) {}
+            } catch (_) { failed=true; }
           }
+          if (failed && (!image || !genre)) failedArtists.add(uri);
           return {image,genre};
         })();
         artists.set(uri,request);
@@ -1203,10 +1269,15 @@
     artist.textContent=meta.artist_name || 'Unknown artist';
     left.main.textContent=title.textContent; left.sub.textContent=artist.textContent;
     if (changed) {
-      if (nativeVideo && nativeBindingSrc) previousNative={video:nativeVideo,src:nativeBindingSrc};
+      const oldNative=nativeVideo || closedNative;
+      closedNative=null;
+      if (oldNative && nativeBindingSrc) previousNative={video:oldNative,src:nativeBindingSrc,uri:nativeBindingUri,fileId:nativeBindingFileId};
+      waitingCanvasSince=0; canvasNudges=0; nativeResetUri=''; errorResetUri='';
+      // Retry failed artist lookups and images once per track.
+      failedArtists.forEach(uri => artists.delete(uri)); failedArtists.clear(); failedArtistImages.clear();
       lastProgressInput=null; lastProgressTime=-1;
       currentGenre=''; resolvedArtistImage=''; resolvedArtistImageWidth=0; canvasActivationAttempted=false;
-      lastFrameAt=Date.now(); lastRecoveryAt=0; playbackIssue=''; nativeStallResetUri=''; updateAccent(meta.art);
+      lastFrameAt=Date.now(); lastRecoveryAt=0; playbackIssue=''; nativeStallResetUri='';
       if (active) startTrackIntro(meta,identity);
       else { clearTrackIntro(); introIdentity=''; }
     }
@@ -1219,25 +1290,34 @@
     for (const img of [overlayCover,overlayGlow]) {
       if (art) img.src=art; else img.removeAttribute('src');
     }
+    if (art!==accentArt) { accentArt=art; updateAccent(art); }
     for (const img of [albumArt,albumGlow,artistBg,cover]) {
-      const desired=img === artistBg ? (safely(nativeArtistImage,'') || meta.artistImage || art) : art;
+      if (img===artistBg && !changed && resolvedArtistImage) {
+        applyArtistImage(resolvedArtistImage,resolvedArtistImageWidth);
+        continue;
+      }
+      const desired=img === artistBg ?
+        [safely(nativeArtistImage,''),meta.artistImage].find(url => url && !failedArtistImages.has(url)) || art : art;
       if (desired && img.getAttribute('src') !== desired) img.src=desired;
       else if (!desired) img.removeAttribute('src');
     }
-    if (canvasTrackUri!==meta.uri) { canvasTrackUri=meta.uri; canvasTrackUrl=''; failedCanvasUrl=''; canvasFailure=0; }
+    if (canvasTrackUri!==meta.uri) { canvasTrackUri=meta.uri; canvasTrackUrl=''; failedCanvasUrl=''; canvasFailure=0; canvasAttempts=0; }
     const url=meta['canvas.url'] || '';
     const canvasEntity=meta['canvas.entityUri'];
-    if (/^https?:/i.test(url) && (!canvasEntity || canvasEntity===meta.uri)) canvasTrackUrl=url;
+    if (/^https?:/i.test(url) && (!canvasEntity || canvasEntity===meta.uri) && canvasTrackUrl!==url) {
+      canvasTrackUrl=url; failedCanvasUrl=''; canvasFailure=0; canvasAttempts=0;
+    }
     const candidate=nativeCanvas(meta);
     const nextSource=candidate || canvasTrackUrl===failedCanvasUrl ? '' : canvasTrackUrl;
     if (nextSource !== source || candidate !== nativeVideo) {
       stopFrames(); video.pause(); video.removeAttribute('src'); video.load();
       source=nextSource; nativeVideo=candidate; retryAt=0;
-      nativeBindingSrc=candidate ? (candidate.currentSrc || candidate.src || '') : '';
+      nativeBindingSrc=candidate ? sourceOf(candidate) : '';
       lastProgressInput=null; lastProgressTime=-1;
       lastFrameAt=Date.now(); lastRecoveryAt=0; playbackIssue='';
       videoMode(false);
     }
+    if (nativeVideo) { nativeBindingUri=meta.uri; nativeBindingFileId=meta['canvas.fileId'] || ''; }
     if (active) {
       if (source && !nativeVideo && !video.getAttribute('src')) video.src=source;
       updateArtist(meta,version);
@@ -1253,7 +1333,9 @@
   // A full pointer sequence on the Canvas host wakes that stream up again.
   function canvasNudge() {
     try {
-      const hosts=[...document.querySelectorAll('[data-testid*="canvas" i]')].slice(0,4);
+      // Clicking Spotify's own toggle could switch an enabled Canvas off.
+      const hosts=[...document.querySelectorAll('[data-testid*="canvas" i]')]
+        .filter(el => !root.contains(el) && !el.closest('[data-testid="canvas-toggle"],[aria-pressed]')).slice(0,4);
       for (const host of hosts) {
         for (const type of ['pointerdown','mousedown','pointerup','mouseup','click']) {
           const event=typeof PointerEvent==='function' ?
@@ -1274,22 +1356,36 @@
         (el.getAttribute('data-testid')==='canvas-toggle' && el.getAttribute('aria-pressed')==='false');
     });
     if (toggle) {
-      canvasActivationAttempted=true; lastCanvasActivation=Date.now();
+      canvasActivationAttempted=true; lastCanvasActivation=Date.now(); canvasRestorePending=false;
       toggle.click();
     }
   }
+  // Only the fullscreen element and its descendants are painted, so follow it when it changes.
+  function attachRoot() {
+    const el=document.fullscreenElement;
+    const host=el && el!==document.documentElement && el.tagName!=='VIDEO' ? el : document.body;
+    if (root.parentElement===host) return false;
+    host.append(root);
+    return true;
+  }
   function reconcile() {
     const full=fullscreen();
-    if (!full) dismissed=false;
+    // Keep a close that happened while fullscreen was still being entered.
+    if (!full && !(dismissed && Date.now()<pendingUntil)) dismissed=false;
     const on=(manual || full) && !dismissed;
+    // Moving the node pauses its video, resets the lyrics scroll position and drops the focus.
+    if (on && attachRoot() && active) { guarded(syncPlay)(); scrollToLyric(); root.focus?.({preventScroll:true}); }
     if (on === active) return;
     active=on; root.hidden=!on;
     if (on) {
       canvasActivationAttempted=false;
       lastPointer=null;
-      const host=document.fullscreenElement;
-      if (host && host !== document.documentElement && host.tagName !== 'VIDEO') host.append(root);
-      else document.body.append(root);
+      lastFrameAt=Date.now(); playbackIssue=''; waitingCanvasSince=0; lastProgressInput=null;
+      if (!lyricCache.has(probedUri)) probedUri=null;
+      if (!lyricCache.has(lyricUri)) lyricUri='';
+      // Recompute the current line: scrolling had no effect while the view was hidden.
+      lyricLines[lyricIndex]?.el.classList.remove('tc-current'); lyricIndex=-2;
+      root.focus?.({preventScroll:true});
       guarded(updateTrack)();
       enableNativeCanvas();
       showUI();
@@ -1298,15 +1394,19 @@
         const m=readTrack();
         if (!source && !nativeVideo) {
           enableNativeCanvas();
-          if (playingNow() && (m['canvas.fileId'] || m['canvas.url'])) {
+          if (!forcedCover() && playingNow() && (m['canvas.fileId'] || m['canvas.url'])) {
             if (!waitingCanvasSince) waitingCanvasSince=Date.now();
-            else if (Date.now()-waitingCanvasSince>15000) { waitingCanvasSince=Date.now(); canvasNudge(); }
+            else if (Date.now()-waitingCanvasSince>15000 && canvasNudges<3) {
+              canvasNudges++; waitingCanvasSince=Date.now(); canvasNudge();
+            }
           } else waitingCanvasSince=0;
-        }
+        } else if (nativeVideo) waitingCanvasSince=0;
         const key=signature(m);
         applyArtistImage(resolvedArtistImage || m.artistImage || m.art,resolvedArtistImageWidth);
         const native=nativeCanvas(m);
         const now=Date.now();
+        // A paused or hidden player delivers no frames; that is not a stall.
+        if (!playingNow() || document.hidden) lastFrameAt=now;
         if (!forcedCover() && playingNow() && (nativeVideo || source) && now-lastFrameAt>5000) {
           videoMode(false);
           playbackIssue='Video stalled; retrying';
@@ -1335,23 +1435,34 @@
           if (video.error) { video.load(); retryAt=Date.now()+3000; }
           syncPlay();
         }
-        if (key !== lastSignature || native !== nativeVideo) {
+        // Media error 4 can be temporary, so try the direct URL again a few times.
+        const retryFailed=!!failedCanvasUrl && !source && !nativeVideo && !forcedCover() && playingNow() &&
+          canvasAttempts<=3 && now>=failedRetryAt;
+        if (retryFailed) failedCanvasUrl='';
+        if (retryFailed || key !== lastSignature || native !== nativeVideo) {
           updateTrack();
         }
       }),1000);
     } else {
-
       clearTrackIntro(); introIdentity='';
+      if (canvasRestorePending) {
+        // Closed between both halves of a Canvas reset: put Spotify back on Canvas.
+        canvasRestorePending=false;
+        safely(() => spotifyButton(/^(show canvas|canvas anzeigen|canvas aktivieren)$/i)?.click());
+      }
+      seeking=false; pendingSeek=null;
+      root.classList.remove('tc-settings-open'); settingsToggle.setAttribute('aria-expanded','false');
       recoveryTimers.forEach(clearTimeout); recoveryTimers=[];
       clearInterval(monitor); monitor=0; lastSignature='';
       stopFrames(); clearTimeout(idleTimer); video.pause(); video.removeAttribute('src'); video.load();
-      nativeVideo=null; videoMode(false);
+      closedNative=nativeVideo; nativeVideo=null; videoMode(false);
     }
   }
   async function open() {
     dismissed=false; manual=true;
     try {
       if (!document.fullscreenElement) {
+        pendingUntil=Date.now()+2000;
         const nativeButton=document.querySelector('[data-testid="fullscreen-mode-button"]');
         if (nativeButton && !nativeButton.disabled) nativeButton.click();
         else if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
@@ -1367,14 +1478,22 @@
         if (nativeButton && !nativeButton.disabled) nativeButton.click();
         else await document.exitFullscreen();
       } catch (_) {}
-    }
+    } else if (Date.now()<pendingUntil) setTimeout(reconcile,pendingUntil-Date.now());
     reconcile();
   }
   video.addEventListener('error',() => {
+    if (!source || nativeVideo || !video.error) return;
     stopFrames(); videoMode(false); retryAt=Date.now()+1500;
-    if (video.error?.code===4 && source) {
+    if (video.error.code===4) {
       failedCanvasUrl=source; canvasFailure=4;
+      canvasAttempts++; failedRetryAt=Date.now()+canvasAttempts*4000;
       guarded(updateTrack)();
+      // Without a Spotify video to fall back to, remount Spotify's Canvas once per track.
+      const uri=readTrack().uri;
+      if (!nativeVideo && errorResetUri!==uri) {
+        errorResetUri=uri;
+        guarded(refreshSpotifyCanvas)(uri,true);
+      }
     }
   });
   video.addEventListener('playing',() => { if (active && !frameTimer) draw(); });
@@ -1383,22 +1502,17 @@
   video.addEventListener('ended',() => {
     if (active && source && playingNow()) { video.currentTime=0; syncPlay(); }
   });
-  screenCanvas.addEventListener('error',() => {
-    // Half-mounted Canvas streams surface here after a fast Skip: treat code 4
-    // like the source video's unsupported-media error so the retry paths engage.
-    stopFrames(); videoMode(false); retryAt=Date.now()+1500;
-    if (screenCanvas.error?.code===4) {
-      canvasFailure=4;
-      playbackIssue='';
-      guarded(updateTrack)();
-      guarded(refreshSpotifyCanvas)(readTrack().uri,true);
-    }
-  });
   for (const event of ['loadeddata','playing','emptied']) {
     document.addEventListener(event,e => {
-      if (previousNative && e.target===previousNative.video && event==='loadeddata' &&
-          (e.target.currentSrc || e.target.src || '')!==previousNative.src) previousNative=null;
-      if (active && e.target instanceof HTMLVideoElement && e.target !== video &&
+      // Spotify loads something new into the old element, so it no longer belongs to the previous track.
+      // Reloading the unchanged source only counts if this track has a Canvas at all.
+      if (previousNative && e.target===previousNative.video && event!=='playing') {
+        const meta=readTrack();
+        if (sourceOf(e.target)!==previousNative.src || meta['canvas.fileId'] || meta['canvas.url']) previousNative=null;
+      }
+      if (active && event==='playing' && e.target===nativeVideo && playingNow() && !frameTimer) draw();
+      // Keep track of the video while closed too, so that it is known to be old after the next skip.
+      if (e.target instanceof HTMLVideoElement && e.target !== video &&
           nativeCanvas(readTrack()) !== nativeVideo) guarded(updateTrack)();
     },true);
   }
@@ -1410,40 +1524,60 @@
     if (event.target.matches(':focus-visible')) showUI();
   });
   ui.addEventListener('focusout',scheduleIdle);
+  // After a mouse click the control keeps focus and would swallow the keyboard shortcuts.
+  root.addEventListener('click',e => {
+    if (e.detail>0 && e.target.closest('button,input')) root.focus?.({preventScroll:true});
+  });
   document.addEventListener('keydown',e => {
     if (!active) return;
     showUI();
     if (e.key === 'Escape') { close(); return; }
-    if (e.target instanceof HTMLElement && e.target.closest('input,textarea,[contenteditable]')) return;
-    if (e.code === 'KeyL') { e.preventDefault(); setLyrics(!lyricsOn); return; }
-    if (e.target instanceof HTMLElement && e.target.closest('button,input,textarea,[contenteditable]')) return;
-    if (e.code === 'Space') { e.preventDefault(); Spicetify.Player.togglePlay(); }
-    if (e.code === 'ArrowRight') { e.preventDefault(); Spicetify.Player.next(); }
-    if (e.code === 'ArrowLeft') { e.preventDefault(); Spicetify.Player.back(); }
+    if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    const target=e.target instanceof HTMLElement ? e.target : null;
+    if (target?.closest('textarea,[contenteditable],input:not([type=range])')) return;
+    const own=target && root.contains(target);
+    if (own && e.code==='Space' && target.closest('button')) return;
+    if (own && e.code.startsWith('Arrow') && target.closest('input')) return;
+    const action={
+      KeyL:() => setLyrics(!lyricsOn),
+      Space:() => Spicetify.Player.togglePlay(),
+      ArrowRight:() => Spicetify.Player.next(),
+      ArrowLeft:() => Spicetify.Player.back()
+    }[e.code];
+    if (!action) return;
+    e.preventDefault();
+    if (!e.repeat) action();
   });
   document.addEventListener('fullscreenchange',() => {
-    if (!document.fullscreenElement) manual=false;
+    const entered=!!document.fullscreenElement && !wasFullscreen;
+    wasFullscreen=!!document.fullscreenElement;
+    if (!wasFullscreen) manual=false;
+    else if (entered && dismissed) {
+      // Closed before fullscreen was ready: leave it again. Any later fullscreen opens the view as usual.
+      if (Date.now()<pendingUntil) { pendingUntil=0; close(); return; }
+      dismissed=false;
+    }
+    pendingUntil=0;
     reconcile();
   });
   window.addEventListener('resize',() => { reconcile(); tickerText=''; const m=readTrack(); renderTickers(m.title,m.artist_name); });
-  let recoveryTimers=[], nativeResetUri='';
+  const spotifyButton=pattern=>[...document.querySelectorAll('button')].find(el =>
+    !root.contains(el) && !el.disabled && el.getClientRects().length &&
+    pattern.test((el.getAttribute('aria-label') || el.title || '').trim())
+  );
   function refreshSpotifyCanvas(uri,stalled=false) {
     if (!active || coverPolicy!=='auto' || (!stalled && (nativeVideo || nativeResetUri===uri)) || readTrack().uri!==uri) return;
     const m=readTrack();
     if (!m['canvas.fileId'] && !m['canvas.url']) return;
-    const find=pattern=>[...document.querySelectorAll('button')].find(el =>
-      !root.contains(el) && !el.disabled && el.getClientRects().length &&
-      pattern.test((el.getAttribute('aria-label') || el.title || '').trim())
-    );
-    const artwork=find(/^(show (artwork|cover)|cover anzeigen|albumcover anzeigen)$/i);
+    const artwork=spotifyButton(/^(show (artwork|cover)|cover anzeigen|albumcover anzeigen)$/i);
     if (!artwork) return;
-    nativeResetUri=uri;
+    nativeResetUri=uri; canvasRestorePending=true;
     artwork.click();
     let attempts=0;
     const restore=() => {
       if (!active || readTrack().uri!==uri) return;
-      const canvas=find(/^(show canvas|canvas anzeigen|canvas aktivieren)$/i);
-      if (canvas) { canvas.click(); guarded(updateTrack)(); return; }
+      const canvas=spotifyButton(/^(show canvas|canvas anzeigen|canvas aktivieren)$/i);
+      if (canvas) { canvasRestorePending=false; canvas.click(); guarded(updateTrack)(); return; }
       if (++attempts<12) recoveryTimers.push(setTimeout(restore,150));
     };
     recoveryTimers.push(setTimeout(restore,150));
@@ -1476,6 +1610,6 @@
   highQuality=preference('hd')==='true';
   hdButton.setAttribute('aria-pressed',String(highQuality));
   bigLyricsWanted=preference('big')==='true';
-  setLyrics(false);
+  setLyrics(bigLyricsWanted);
   guarded(updateTrack)(); guarded(reconcile)();
 })();

@@ -13,6 +13,13 @@ function Install-SetupPackage([string]$PackageId) {
     if ($LASTEXITCODE -ne 0) { throw "WinGet could not install $PackageId. See the README for manual installation." }
 }
 
+function Update-SetupPath {
+    $env:Path = $env:Path + ';' + [Environment]::GetEnvironmentVariable('Path', 'User') + ';' + [Environment]::GetEnvironmentVariable('Path', 'Machine')
+    foreach ($directory in @((Join-Path $env:LOCALAPPDATA 'spicetify'), (Join-Path $HOME '.spicetify'))) {
+        if (Test-Path -LiteralPath (Join-Path $directory 'spicetify.exe')) { $env:Path = "$env:Path;$directory" }
+    }
+}
+
 if (-not (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'src/triple-canvas.js'))) {
     throw 'Extract the complete project first.'
 }
@@ -29,12 +36,11 @@ if (-not (Test-Path -LiteralPath $spotifyExe) -and -not (Test-Path -LiteralPath 
     }
     Install-SetupPackage 'Spotify.Spotify'
 }
+# Spicetify may have been installed after this window was opened.
+if (-not (Get-Command spicetify -ErrorAction SilentlyContinue)) { Update-SetupPath }
 if (-not (Get-Command spicetify -ErrorAction SilentlyContinue)) {
     Install-SetupPackage 'Spicetify.Spicetify'
-    $env:Path = [Environment]::GetEnvironmentVariable('Path', 'User') + ';' + [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + $env:Path
-    foreach ($directory in @((Join-Path $env:LOCALAPPDATA 'spicetify'), (Join-Path $HOME '.spicetify'))) {
-        if (Test-Path -LiteralPath (Join-Path $directory 'spicetify.exe')) { $env:Path = "$directory;$env:Path" }
-    }
+    Update-SetupPath
 }
 if (-not (Get-Command spicetify -ErrorAction SilentlyContinue)) { throw 'Open a new PowerShell window and run setup again.' }
 $prefs = Join-Path $env:APPDATA 'Spotify\prefs'
