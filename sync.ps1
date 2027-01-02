@@ -4,9 +4,6 @@
     [string]$Direction
 )
 $ErrorActionPreference = 'Stop'
-if ($Direction -eq 'ToSpotify' -and (Get-Process -Name Spotify -ErrorAction SilentlyContinue)) {
-    throw 'Close Spotify completely before installing the extension.'
-}
 # Spicetify prints UTF-8. Decode it as such so that user names with umlauts survive.
 $previousEncoding = $null
 try { $previousEncoding = [Console]::OutputEncoding; [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch { }
@@ -35,6 +32,9 @@ if ($Direction -eq 'ToSpotify') {
     if ($LASTEXITCODE -ne 0) { throw 'Spicetify configuration failed.' }
     & spicetify -n apply
     if ($LASTEXITCODE -ne 0) {
+        if (Get-Process -Name Spotify -ErrorAction SilentlyContinue) {
+            throw 'Spicetify apply failed. Close Spotify completely and run this script again.'
+        }
         Write-Host 'No usable Spicetify backup for this Spotify version. Creating one.'
         & spicetify -n backup apply
     }

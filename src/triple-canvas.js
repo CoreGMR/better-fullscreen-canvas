@@ -1373,8 +1373,8 @@
     // Keep a close that happened while fullscreen was still being entered.
     if (!full && !(dismissed && Date.now()<pendingUntil)) dismissed=false;
     const on=(manual || full) && !dismissed;
-    // Moving the node pauses its video and resets the lyrics scroll position.
-    if (on && attachRoot() && active) { guarded(syncPlay)(); scrollToLyric(); }
+    // Moving the node pauses its video, resets the lyrics scroll position and drops the focus.
+    if (on && attachRoot() && active) { guarded(syncPlay)(); scrollToLyric(); root.focus?.({preventScroll:true}); }
     if (on === active) return;
     active=on; root.hidden=!on;
     if (on) {
