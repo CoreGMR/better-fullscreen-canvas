@@ -29,9 +29,8 @@ if [ "$project_dir/src/triple-canvas.js" != "$target" ]; then
   cp "$project_dir/src/triple-canvas.js" "$target"
 fi
 spicetify config extensions triple-canvas.js
-if [ -f "$(dirname -- "$config_file")/Backup/xpui.spa" ]; then
-  spicetify -n apply
-else
-  spicetify -n backup apply
+if ! spicetify -n apply; then
+  echo 'No usable Spicetify backup for this Spotify version. Creating one.'
+  spicetify -n backup apply || fail 'Spicetify could not apply the changes. Try: spicetify restore backup apply'
 fi
 echo 'Done. Reopen Spotify and select Triple Canvas in the top bar.'
